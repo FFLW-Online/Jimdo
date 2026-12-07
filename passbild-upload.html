@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Passbild hochladen – Begrüßungshaus – FFLW</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .pb-card {
+      background: #ffffff;
+      color: #111111;
+      border: 2px solid #c5d7eb;
+      border-left: 6px solid #004080;
+      border-radius: 10px;
+      padding: 18px 20px;
+      margin: 16px 0;
+      box-shadow: 0 3px 10px rgba(0, 64, 128, 0.08);
+    }
+    .pb-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+    .pb-label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: #003366;
+      margin-bottom: 5px;
+    }
+    .pb-input {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #8faadc;
+      border-radius: 6px;
+      font-size: 15px;
+      color: #111111;
+      background: #ffffff;
+      box-sizing: border-box;
+      font-family: inherit;
+    }
+    .pb-crop-area {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      align-items: flex-start;
+      margin-top: 12px;
+    }
+    .pb-stage {
+      position: relative;
+      width: 240px;
+      height: 320px;
+      background: #e2e8f0;
+      border: 3px solid #004080;
+      border-radius: 8px;
+      overflow: hidden;
+      touch-action: none;
+      cursor: grab;
+      user-select: none;
+      flex-shrink: 0;
+    }
+    .pb-stage:active { cursor: grabbing; }
+    .pb-stage-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .pb-guide-oval {
+      position: absolute;
+      left: 50%;
+      top: 48%;
+      width: 66%;
+      height: 76%;
+      transform: translate(-50%, -50%);
+      border: 2px dashed rgba(255, 255, 255, 0.85);
+      border-radius: 50%;
+      pointer-events: none;
+      box-shadow: 0 0 0 999px rgba(15, 23, 42, 0.22);
+    }
+    .pb-controls {
+      flex: 1;
+      min-width: 240px;
+    }
+    .pb-slider-row {
+      margin-bottom: 12px;
+    }
+    .pb-slider {
+      width: 100%;
+      accent-color: #004080;
+      cursor: pointer;
+    }
+    .pb-btn {
+      background: #004080;
+      color: #ffffff !important;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 7px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.94rem;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .pb-btn:hover { filter: brightness(0.92); color: #ffffff !important; }
+    .pb-btn-green { background: #1e6b24; }
+    .pb-btn-grey { background: #475569; }
+    .pb-consent-box {
+      background: #f8fbff;
+      border: 1.5px solid #93c5fd;
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-top: 14px;
+      font-size: 0.9rem;
+      line-height: 1.45;
+    }
+    .pb-status {
+      margin-top: 12px;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <a href="index.html" aria-label="Zur Startseite">
+      <img src="assets/images/logo-mit-text.png" alt="Freundeskreis Flüchtlinge Leutenbach und Winnenden">
+    </a>
+  </header>
+
+  <div class="layout">
+    <nav class="side-nav" id="main-nav" aria-label="Hauptnavigation"></nav>
+
+    <main class="content">
+      <section class="pb-card">
+        <h2 style="margin-top:0; color:#003366;">🪪 Passbild hochladen – Begrüßungshaus</h2>
+        <p style="margin-bottom:0;">
+          Hier kannst du ein Bild von dir hochladen, im Passbild-Format (3:4) zuschneiden und für unser
+          Begrüßungshaus / Namenskärtchen-Leintuch abschicken. Dein Bild wird automatisch auf eine kompakte
+          Passbildgröße verkleinert, damit es schnell lädt und gut über das Namenskärtchen passt.
+        </p>
+      </section>
+
+      <section class="pb-card" style="border-left-color:#1e6b24;">
+        <h3 style="margin-top:0; color:#1e6b24;">1. Bild auswählen &amp; Ausschnitt festlegen</h3>
+
+        <div>
+          <label class="pb-label" for="pb-file-input">Foto aufnehmen oder aus Galerie wählen</label>
+          <input type="file" id="pb-file-input" accept="image/*" class="pb-input" style="max-width:420px;">
+        </div>
+
+        <div id="pb-editor-wrap" style="display:none; margin-top:14px;">
+          <div class="pb-crop-area">
+            <div>
+              <div class="pb-stage" id="pb-stage" title="Ziehen zum Verschieben des Ausschnitts">
+                <canvas id="pb-stage-canvas" width="240" height="320" class="pb-stage-canvas"></canvas>
+                <div class="pb-guide-oval" aria-hidden="true"></div>
+              </div>
+              <small style="display:block; margin-top:6px; color:#475569; text-align:center;">
+                Ziehen zum Verschieben · Passbild-Format (3:4)
+              </small>
+            </div>
+
+            <div class="pb-controls">
+              <div class="pb-slider-row">
+                <label class="pb-label" for="pb-zoom-range">Ausschnitt / Zoom: <span id="pb-zoom-val">100%</span></label>
+                <input type="range" id="pb-zoom-range" class="pb-slider" min="100" max="280" value="100" step="1">
+              </div>
+
+              <div class="pb-slider-row">
+                <label class="pb-label" for="pb-rotate-range">Leicht drehen: <span id="pb-rotate-val">0°</span></label>
+                <input type="range" id="pb-rotate-range" class="pb-slider" min="-25" max="25" value="0" step="1">
+              </div>
+
+              <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">
+                <button type="button" id="pb-reset-btn" class="pb-btn pb-btn-grey" style="padding:7px 12px; font-size:0.85rem;">↺ Ausschnitt zurücksetzen</button>
+              </div>
+
+              <div style="margin-top:14px; padding:10px 12px; background:#f1f5f9; border-radius:7px; font-size:0.86rem; color:#334155;">
+                <strong>Passbild-Größe:</strong> 300 × 400 px (3:4) · <span id="pb-size-info">wird beim Absenden komprimiert</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="pb-card">
+        <h3 style="margin-top:0; color:#003366;">2. Name, WhatsApp-Nummer &amp; Gestattung</h3>
+        <form id="pb-form">
+          <div class="pb-grid-2">
+            <div>
+              <label class="pb-label" for="pb-name">Dein Name *</label>
+              <input type="text" id="pb-name" class="pb-input" placeholder="Vor- und Nachname" required>
+            </div>
+            <div>
+              <label class="pb-label" for="pb-whatsapp">WhatsApp-Nummer (für Rückfragen) *</label>
+              <input type="tel" id="pb-whatsapp" class="pb-input" placeholder="z. B. +49 170 1234567" required>
+            </div>
+          </div>
+
+          <div class="pb-consent-box">
+            <label style="display:flex; gap:10px; align-items:flex-start; cursor:pointer; margin:0;">
+              <input type="checkbox" id="pb-gestattung" required style="width:19px; height:19px; margin-top:2px; flex-shrink:0;">
+              <span>
+                <strong>Gestattung / Einwilligung:</strong> Mit dem Abschicken erkläre ich mich damit einverstanden,
+                dass mein hochgeladenes Passbild für das Begrüßungshaus / Namenskärtchen-Leintuch des Freundeskreises
+                Flüchtlinge Leutenbach und Winnenden (FFLW) ausgedruckt, über meinem Namenskärtchen angebracht und
+                für diese Begrüßungsaktion verwendet wird. Für eventuelle Rückfragen darf ich über die angegebene
+                WhatsApp-Nummer kontaktiert werden.
+              </span>
+            </label>
+          </div>
+
+          <div style="margin-top:16px; display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+            <button type="submit" id="pb-submit-btn" class="pb-btn pb-btn-green">📤 Passbild absenden</button>
+          </div>
+          <div id="pb-status" class="pb-status"></div>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <footer class="legal-footer">
+    <a href="impressum.html">Impressum</a> | <a href="datenschutz.html">Datenschutz</a>
+  </footer>
+
+  <script src="nav-loader.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzjtI-x26-DtKdZLR0B4JprIYRdi53iG2l8TKhz6HkwPYRe70eoPOcCOixRUDxEC0k7/exec";
+
+      const fileInput = document.getElementById("pb-file-input");
+      const editorWrap = document.getElementById("pb-editor-wrap");
+      const stage = document.getElementById("pb-stage");
+      const canvas = document.getElementById("pb-stage-canvas");
+      const ctx = canvas.getContext("2d");
+
+      const zoomRange = document.getElementById("pb-zoom-range");
+      const rotateRange = document.getElementById("pb-rotate-range");
+      const zoomVal = document.getElementById("pb-zoom-val");
+      const rotateVal = document.getElementById("pb-rotate-val");
+      const sizeInfo = document.getElementById("pb-size-info");
+      const resetBtn = document.getElementById("pb-reset-btn");
+
+      const form = document.getElementById("pb-form");
+      const nameInput = document.getElementById("pb-name");
+      const waInput = document.getElementById("pb-whatsapp");
+      const gestattungInput = document.getElementById("pb-gestattung");
+      const submitBtn = document.getElementById("pb-submit-btn");
+      const statusEl = document.getElementById("pb-status");
+
+      let loadedImg = null;
+      let offsetX = 0;
+      let offsetY = 0;
+      let zoomPct = 100;
+      let rotateDeg = 0;
+      let isDragging = false;
+      let dragStartX = 0;
+      let dragStartY = 0;
+      let startOffsetX = 0;
+      let startOffsetY = 0;
+
+      function getBaseScale() {
+        if (!loadedImg) return 1;
+        const scaleW = canvas.width / loadedImg.width;
+        const scaleH = canvas.height / loadedImg.height;
+        return Math.max(scaleW, scaleH);
+      }
+
+      function drawCropPreview() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#e2e8f0";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        if (!loadedImg) return;
+
+        const baseScale = getBaseScale();
+        const totalScale = baseScale * (zoomPct / 100);
+
+        ctx.save();
+        ctx.translate(canvas.width / 2 + offsetX, canvas.height / 2 + offsetY);
+        ctx.rotate((rotateDeg * Math.PI) / 180);
+        ctx.scale(totalScale, totalScale);
+        ctx.drawImage(loadedImg, -loadedImg.width / 2, -loadedImg.height / 2);
+        ctx.restore();
+      }
+
+      function exportPassbildData(targetWidth = 300, targetHeight = 400, quality = 0.8) {
+        if (!loadedImg) return null;
+        const outCanvas = document.createElement("canvas");
+        outCanvas.width = targetWidth;
+        outCanvas.height = targetHeight;
+        const octx = outCanvas.getContext("2d");
+
+        octx.fillStyle = "#ffffff";
+        octx.fillRect(0, 0, targetWidth, targetHeight);
+
+        const ratioFactor = targetWidth / canvas.width;
+        const baseScale = getBaseScale();
+        const totalScale = baseScale * (zoomPct / 100) * ratioFactor;
+
+        octx.save();
+        octx.translate(targetWidth / 2 + offsetX * ratioFactor, targetHeight / 2 + offsetY * ratioFactor);
+        octx.rotate((rotateDeg * Math.PI) / 180);
+        octx.scale(totalScale, totalScale);
+        octx.drawImage(loadedImg, -loadedImg.width / 2, -loadedImg.height / 2);
+        octx.restore();
+
+        const dataUrl = outCanvas.toDataURL("image/jpeg", quality);
+        const base64 = dataUrl.split(",")[1] || "";
+        const approxKb = Math.round((base64.length * 3) / 4 / 1024);
+        return { base64, mimeType: "image/jpeg", approxKb };
+      }
+
+      function updateEstimate() {
+        const exp = exportPassbildData(300, 400, 0.8);
+        if (exp) {
+          sizeInfo.textContent = `ca. ${exp.approxKb} KB (kompakte Passbild-Datei)`;
+        }
+      }
+
+      fileInput.addEventListener("change", function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const img = new Image();
+          img.onload = function () {
+            loadedImg = img;
+            offsetX = 0;
+            offsetY = 0;
+            zoomPct = 100;
+            rotateDeg = 0;
+            zoomRange.value = "100";
+            rotateRange.value = "0";
+            zoomVal.textContent = "100%";
+            rotateVal.textContent = "0°";
+            editorWrap.style.display = "block";
+            drawCropPreview();
+            updateEstimate();
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      zoomRange.addEventListener("input", function () {
+        zoomPct = Number(this.value) || 100;
+        zoomVal.textContent = zoomPct + "%";
+        drawCropPreview();
+        updateEstimate();
+      });
+
+      rotateRange.addEventListener("input", function () {
+        rotateDeg = Number(this.value) || 0;
+        rotateVal.textContent = rotateDeg + "°";
+        drawCropPreview();
+        updateEstimate();
+      });
+
+      resetBtn.addEventListener("click", function () {
+        offsetX = 0;
+        offsetY = 0;
+        zoomPct = 100;
+        rotateDeg = 0;
+        zoomRange.value = "100";
+        rotateRange.value = "0";
+        zoomVal.textContent = "100%";
+        rotateVal.textContent = "0°";
+        drawCropPreview();
+        updateEstimate();
+      });
+
+      function onPointerDown(clientX, clientY) {
+        if (!loadedImg) return;
+        isDragging = true;
+        dragStartX = clientX;
+        dragStartY = clientY;
+        startOffsetX = offsetX;
+        startOffsetY = offsetY;
+      }
+
+      function onPointerMove(clientX, clientY) {
+        if (!isDragging || !loadedImg) return;
+        offsetX = startOffsetX + (clientX - dragStartX);
+        offsetY = startOffsetY + (clientY - dragStartY);
+        drawCropPreview();
+      }
+
+      function onPointerUp() {
+        if (!isDragging) return;
+        isDragging = false;
+        updateEstimate();
+      }
+
+      stage.addEventListener("mousedown", e => onPointerDown(e.clientX, e.clientY));
+      window.addEventListener("mousemove", e => onPointerMove(e.clientX, e.clientY));
+      window.addEventListener("mouseup", onPointerUp);
+
+      stage.addEventListener("touchstart", e => {
+        if (e.touches && e.touches[0]) {
+          onPointerDown(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: true });
+      window.addEventListener("touchmove", e => {
+        if (isDragging && e.touches && e.touches[0]) {
+          onPointerMove(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: true });
+      window.addEventListener("touchend", onPointerUp);
+
+      form.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        const nameVal = nameInput.value.trim();
+        const waVal = waInput.value.trim();
+        const gestVal = gestattungInput.checked;
+
+        if (!nameVal) {
+          statusEl.style.color = "#b91c1c";
+          statusEl.textContent = "Bitte deinen Namen eingeben.";
+          return;
+        }
+        if (!waVal) {
+          statusEl.style.color = "#b91c1c";
+          statusEl.textContent = "Bitte eine WhatsApp-Nummer für Rückfragen angeben.";
+          return;
+        }
+        if (!gestVal) {
+          statusEl.style.color = "#b91c1c";
+          statusEl.textContent = "Bitte die Einwilligung / Gestattung ankreuzen.";
+          return;
+        }
+        if (!loadedImg) {
+          statusEl.style.color = "#b91c1c";
+          statusEl.textContent = "Bitte zuerst ein Bild hochladen und den Ausschnitt wählen.";
+          return;
+        }
+
+        const exported = exportPassbildData(300, 400, 0.8);
+        if (!exported || !exported.base64) {
+          statusEl.style.color = "#b91c1c";
+          statusEl.textContent = "Das zugeschnittene Bild konnte nicht erstellt werden.";
+          return;
+        }
+
+        statusEl.style.color = "#004080";
+        statusEl.textContent = "Lade Passbild auf Google Drive hoch …";
+        submitBtn.disabled = true;
+
+        try {
+          const resp = await fetch(WEB_APP_URL, {
+            method: "POST",
+            redirect: "follow",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              action: "submitPassbild",
+              name: nameVal,
+              whatsapp: waVal,
+              gestattung: true,
+              photoBase64: exported.base64,
+              photoMime: exported.mimeType
+            })
+          });
+          const res = await resp.json();
+          if (res && res.ok) {
+            form.reset();
+            loadedImg = null;
+            editorWrap.style.display = "none";
+            statusEl.style.color = "#166534";
+            statusEl.textContent = "✓ Danke! Dein Passbild wurde gespeichert und steht für das Begrüßungshaus bereit.";
+          } else {
+            statusEl.style.color = "#b91c1c";
+            statusEl.textContent = (res && res.error) ? res.error : "Speichern fehlgeschlagen.";
+          }
+        } catch (err) {
+          statusEl.style.color = "#b91c1c";
+          statusEl.textContent = "Verbindungsfehler beim Hochladen.";
+        } finally {
+          submitBtn.disabled = false;
+        }
+      });
+    });
+  </script>
+</body>
+</html>

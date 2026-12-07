@@ -223,8 +223,7 @@ window.fetchFflwDynamicPages = async function (extraHiddenFiles) {
     "konten-admin.html",
     "personen-akten.html",
     "seiten-steuerung.html",
-    "gemeinsam-kochen.html",
-    "gemeinsam-kochen-tagebuch.html",
+    "passbild-upload.html",
     "seiten-hits.html",
     "system-admin.html"
   ];
@@ -622,7 +621,6 @@ function syncGlobalSiteStatus(currentPage) {
 
   fetch(`${FFLW_WEB_APP_URL}?action=site_status&t=${Date.now()}`, {
     method: "GET",
-    cache: "no-store",
     redirect: "follow"
   })
     .then(res => res.json())
