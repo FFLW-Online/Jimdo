@@ -214,6 +214,7 @@ window.fetchFflwDynamicPages = async function (extraHiddenFiles) {
     "ideen-lob-kritik.html",
     "begegnung-tipps.html",
     "konto-anlegen.html",
+    "konto-erweitert.html",
     "ki-import.html",
     "warenhaus-admin.html",
     "bedarfe-admin.html",
@@ -1536,6 +1537,8 @@ window.fflwRenderSupermasterLeftMenu = async function () {
   } catch (e) {}
 
   const extraPages = [
+    { file: "konto-anlegen.html", title: "Eigenes Konto (Basic)" },
+    { file: "konto-erweitert.html", title: "Konto erweitert (Möbel & Wohnen)" },
     { file: "passbild-auswertung.html", title: "Passbild-Auswertung" },
     { file: "passbild-upload.html", title: "Passbild-Upload" },
     { file: "master.html", title: "Master-Cockpit" },
@@ -1581,9 +1584,11 @@ window.fflwRenderSupermasterLeftMenu = async function () {
 };
 
 document.addEventListener("DOMContentLoaded", function () {
-  setTimeout(() => {
-    if (typeof window.fflwRenderSupermasterLeftMenu === "function") {
-      window.fflwRenderSupermasterLeftMenu();
-    }
-  }, 240);
+  [240, 900].forEach(delay => {
+    setTimeout(() => {
+      if (typeof window.fflwRenderSupermasterLeftMenu === "function") {
+        window.fflwRenderSupermasterLeftMenu();
+      }
+    }, delay);
+  });
 });
