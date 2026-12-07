@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Gemeinsam kochen – Wochen-Tagebuch – FFLW</title>
+  <title>Gemeinsam kochen – Mitmachen &amp; Eintragen – FFLW</title>
   <link rel="stylesheet" href="style.css">
   <style>
     .gk-card {
@@ -56,52 +56,16 @@
     }
     .gk-btn:hover { filter: brightness(0.92); color: #ffffff !important; }
     .gk-btn-green { background: #1e6b24; }
-    .gk-btn-amber { background: #b45309; }
-    .gk-btn-red { background: #b91c1c; }
     .gk-btn-grey { background: #475569; }
-    .gk-post {
-      background: #f8fbff;
-      border: 1px solid #cbd5e1;
-      border-left: 5px solid #1e6b24;
-      border-radius: 10px;
-      padding: 16px 18px;
-      margin: 14px 0;
-    }
-    .gk-post.is-pending {
-      background: #fffbeb;
-      border-left-color: #d97706;
-    }
     .gk-post-img {
       max-width: 100%;
-      max-height: 360px;
+      max-height: 220px;
       width: auto;
       height: auto;
       border-radius: 8px;
-      margin: 10px 0;
+      margin-top: 8px;
       display: block;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
-    }
-    .gk-badge {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 700;
-    }
-    .gk-badge-ok { background: #dcfce7; color: #166534; }
-    .gk-badge-wait { background: #fef3c7; color: #92400e; }
-    .gk-comment-box {
-      margin-top: 12px;
-      padding-top: 10px;
-      border-top: 1px dashed #cbd5e1;
-    }
-    .gk-comment-item {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 6px;
-      padding: 8px 11px;
-      margin: 6px 0;
-      font-size: 0.9rem;
     }
     .gk-status { margin-top: 10px; font-weight: 700; }
   </style>
@@ -118,28 +82,27 @@
 
     <main class="content">
       <section class="gk-card">
-        <h2 style="margin-top:0; color:#003366;">🍲 Gemeinsam kochen – Wochen-Tagebuch</h2>
-        <p style="margin-bottom:0;">
-          Hier halten wir fest, was jede Woche gemeinsam gekocht, geteilt und ausprobiert wird – mit Bildern als
-          Ideen- und Motivations-Tagebuch für alle. Neue Einträge und Kommentare sind durch einen
-          <strong>Mitmach-Code</strong> oder ein <strong>freigeschaltetes Benutzerkonto</strong> geschützt und werden
-          bei Bedarf moderiert.
-        </p>
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+          <div>
+            <h2 style="margin:0 0 6px 0; color:#003366;">🍲 Gemeinsam kochen – Eintragen</h2>
+            <p style="margin:0;">
+              Hier trägst du deinen wöchentlichen Koch-Beitrag mit Bild und Tipps ein. Alle veröffentlichten Beiträge,
+              Bilder und Kommentare erscheinen auf der extra Tagebuchseite.
+            </p>
+          </div>
+          <a href="gemeinsam-kochen-tagebuch.html" class="gk-btn">📖 Zur Tagebuch-Ansicht →</a>
+        </div>
       </section>
 
       <section class="gk-card" style="border-left-color:#1e6b24;">
-        <h3 style="margin-top:0; color:#1e6b24;">🔑 Mitmachen-Zugang (Konto oder Koch-Code)</h3>
-        <p style="font-size:0.9rem; margin-top:0;">
-          Wer ein <strong>freigeschaltetes Benutzerkonto</strong> nutzt, ist namentlich erkennbar und kann direkt
-          veröffentlichen. Alternativ genügt der <strong>Mitmach-Code</strong> aus der Kochrunde (z. B. <code>21</code> oder <code>FFLW</code>).
-        </p>
+        <h3 style="margin-top:0; color:#1e6b24;">🔑 Zugang (Code aus der Kochrunde oder Konto)</h3>
         <div class="gk-grid-2">
           <div>
-            <label class="gk-label" for="gk-mitmach-code">Mitmach-Code der Kochrunde</label>
-            <input type="text" id="gk-mitmach-code" class="gk-input" placeholder="z. B. 21 oder FFLW">
+            <label class="gk-label" for="gk-mitmach-code">Mitmach-Code</label>
+            <input type="text" id="gk-mitmach-code" class="gk-input" placeholder="Code eingeben …">
           </div>
           <div>
-            <label class="gk-label" for="gk-acc-user">Benutzerkonto (optional, direkte Freigabe)</label>
+            <label class="gk-label" for="gk-acc-user">Benutzerkonto (optional, direkte Veröffentlichung)</label>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <input type="text" id="gk-acc-user" class="gk-input" placeholder="Benutzername" style="flex:1; min-width:120px;">
               <input type="password" id="gk-acc-pass" class="gk-input" placeholder="Passwort" style="flex:1; min-width:120px;">
@@ -151,7 +114,7 @@
       </section>
 
       <section class="gk-card">
-        <h3 style="margin-top:0; color:#003366;">✍️ Neuen Koch-Eintrag schreiben</h3>
+        <h3 style="margin-top:0; color:#003366;">✍️ Koch-Eintrag verfassen</h3>
         <form id="gk-post-form">
           <div class="gk-grid-2">
             <div>
@@ -165,48 +128,30 @@
           </div>
 
           <div style="margin-top:12px;">
-            <label class="gk-label" for="gk-autor">Dein Name oder Kürzel (falls ohne Konto)</label>
+            <label class="gk-label" for="gk-autor">Name oder Kürzel (falls ohne Konto)</label>
             <input type="text" id="gk-autor" class="gk-input" placeholder="z. B. Samira / Team Küche" style="max-width:340px;">
           </div>
 
           <div style="margin-top:12px;">
             <label class="gk-label" for="gk-text">Bericht / Motivation für andere</label>
-            <textarea id="gk-text" class="gk-textarea" placeholder="Was war besonders schön? Welche Tipps oder Zutaten haben anderen Lust aufs Nachkochen gemacht?" required></textarea>
+            <textarea id="gk-text" class="gk-textarea" placeholder="Was wurde gekocht? Welche Tipps oder Zutaten machen anderen Lust darauf?" required></textarea>
           </div>
 
           <div style="margin-top:12px;">
-            <label class="gk-label" for="gk-foto">Foto hochladen (wird automatisch verkleinert für schnelles Laden)</label>
+            <label class="gk-label" for="gk-foto">Foto hochladen (wird automatisch verkleinert)</label>
             <input type="file" id="gk-foto" accept="image/*" class="gk-input">
             <div id="gk-foto-preview-wrap" style="margin-top:8px; display:none;">
-              <img id="gk-foto-preview" alt="Vorschau" class="gk-post-img" style="max-height:220px;">
+              <img id="gk-foto-preview" alt="Vorschau" class="gk-post-img">
               <small id="gk-foto-info" style="color:#475569;"></small>
             </div>
           </div>
 
           <div style="margin-top:14px; display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
             <button type="submit" id="gk-post-submit" class="gk-btn gk-btn-green">📤 Eintrag absenden</button>
-            <button type="button" id="gk-refresh-btn" class="gk-btn gk-btn-grey">🔄 Feed aktualisieren</button>
+            <a href="gemeinsam-kochen-tagebuch.html" class="gk-btn gk-btn-grey">📖 Tagebuch öffnen</a>
           </div>
           <div id="gk-post-msg" class="gk-status"></div>
         </form>
-      </section>
-
-      <section class="gk-card" style="border-left-color:#b45309;">
-        <h3 style="margin-top:0; color:#b45309;">🛡️ Moderation &amp; Freigabe</h3>
-        <p style="font-size:0.88rem; margin-top:0;">
-          Mit dem Freigabe-Code für „Gemeinsam kochen“ oder dem Supermaster-Code können Einträge und Kommentare freigegeben oder gelöscht werden.
-        </p>
-        <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
-          <input type="password" id="gk-mod-code" class="gk-input" placeholder="Freigabe- / Supermaster-Code …" style="max-width:260px;">
-          <button type="button" id="gk-mod-btn" class="gk-btn gk-btn-amber">Moderations-Ansicht laden</button>
-          <button type="button" id="gk-mod-logout-btn" class="gk-btn gk-btn-grey" style="display:none;">Moderation beenden</button>
-        </div>
-        <div id="gk-mod-msg" class="gk-status"></div>
-      </section>
-
-      <section class="gk-card">
-        <h3 style="margin-top:0; color:#003366;">📖 Fortlaufendes Koch-Tagebuch</h3>
-        <div id="gk-feed-list">Lade Einträge …</div>
       </section>
     </main>
   </div>
@@ -220,43 +165,15 @@
     document.addEventListener("DOMContentLoaded", function () {
       const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzjtI-x26-DtKdZLR0B4JprIYRdi53iG2l8TKhz6HkwPYRe70eoPOcCOixRUDxEC0k7/exec";
       let loggedAccount = null;
-      let modCodeActive = "";
       let preparedPhoto = null;
 
       const mitmachInput = document.getElementById("gk-mitmach-code");
       const userInput = document.getElementById("gk-acc-user");
       const passInput = document.getElementById("gk-acc-pass");
-      const modCodeInput = document.getElementById("gk-mod-code");
       const authInfo = document.getElementById("gk-auth-info");
-      const feedList = document.getElementById("gk-feed-list");
 
       if (typeof window.fflwNeutralizeCodeInput === "function") {
         window.fflwNeutralizeCodeInput(mitmachInput);
-        window.fflwNeutralizeCodeInput(modCodeInput);
-      }
-
-      const savedMaster = sessionStorage.getItem("fflw_master_session_code")
-        || (window.FFLW_SupermasterDevice && window.FFLW_SupermasterDevice.getCode())
-        || "";
-      if (savedMaster) {
-        modCodeActive = savedMaster;
-        modCodeInput.value = savedMaster;
-        document.getElementById("gk-mod-logout-btn").style.display = "inline-flex";
-      }
-
-      function escapeHtml(str) {
-        return String(str || "")
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
-      }
-
-      function formatDatum(iso) {
-        if (!iso) return "";
-        const d = new Date(iso);
-        if (isNaN(d.getTime())) return iso;
-        return d.toLocaleString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
       }
 
       function compressImageFile(file, maxWidth = 1280, quality = 0.78) {
@@ -332,7 +249,7 @@
           if (data && data.ok && data.account) {
             loggedAccount = { username: u, passwort: p, displayName: data.account.anonym ? "Mitglied (anonym)" : (data.account.name || u) };
             authInfo.style.color = "#166534";
-            authInfo.textContent = `✓ Angemeldet als ${loggedAccount.displayName} (Einträge & Kommentare gehen direkt live).`;
+            authInfo.textContent = `✓ Angemeldet als ${loggedAccount.displayName} (Beiträge gehen direkt ins Tagebuch).`;
           } else {
             loggedAccount = null;
             authInfo.style.color = "#b91c1c";
@@ -343,167 +260,6 @@
           authInfo.textContent = "Verbindungsfehler beim Login.";
         }
       });
-
-      async function loadFeed(forceRefresh = false) {
-        feedList.innerHTML = "Lade Einträge …";
-        try {
-          const qs = new URLSearchParams({
-            action: "getKochenFeed",
-            modCode: modCodeActive || "",
-            refresh: forceRefresh ? "1" : "0",
-            t: String(Date.now())
-          });
-          const resp = await fetch(`${WEB_APP_URL}?${qs.toString()}`, { redirect: "follow", cache: "no-store" });
-          const data = await resp.json();
-          if (!data || !data.ok) {
-            feedList.innerHTML = "<p>Einträge konnten aktuell nicht geladen werden.</p>";
-            return;
-          }
-          renderPosts(data.posts || [], !!data.isMod);
-        } catch (err) {
-          feedList.innerHTML = "<p>Verbindungsfehler beim Laden des Tagebuchs.</p>";
-        }
-      }
-
-      function renderPosts(posts, isMod) {
-        if (!posts.length) {
-          feedList.innerHTML = "<p>Noch keine Koch-Einträge vorhanden. Mach gerne den Anfang!</p>";
-          return;
-        }
-        feedList.innerHTML = posts.map(p => {
-          const badge = p.approved
-            ? '<span class="gk-badge gk-badge-ok">Freigegeben</span>'
-            : '<span class="gk-badge gk-badge-wait">Wartet auf Freigabe</span>';
-          const modPostActions = isMod ? `
-            <div style="margin-top:10px; display:flex; flex-wrap:wrap; gap:8px;">
-              ${!p.approved ? `<button type="button" class="gk-btn gk-btn-green" style="padding:6px 12px; font-size:0.82rem;" data-mod-post="approve_post" data-post-id="${escapeHtml(p.id)}">✓ Beitrag freigeben</button>` : ""}
-              <button type="button" class="gk-btn gk-btn-red" style="padding:6px 12px; font-size:0.82rem;" data-mod-post="delete_post" data-post-id="${escapeHtml(p.id)}">🗑️ Beitrag löschen</button>
-            </div>
-          ` : "";
-
-          const commentsHtml = (p.comments || []).map(c => {
-            const cBadge = c.approved ? "" : ' <span class="gk-badge gk-badge-wait">Wartet</span>';
-            const cMod = isMod ? `
-              <span style="margin-left:8px;">
-                ${!c.approved ? `<button type="button" class="gk-btn gk-btn-green" style="padding:3px 8px; font-size:0.75rem;" data-mod-comment="approve_comment" data-post-id="${escapeHtml(p.id)}" data-comment-id="${escapeHtml(c.id)}">Freigeben</button>` : ""}
-                <button type="button" class="gk-btn gk-btn-red" style="padding:3px 8px; font-size:0.75rem;" data-mod-comment="delete_comment" data-post-id="${escapeHtml(p.id)}" data-comment-id="${escapeHtml(c.id)}">Löschen</button>
-              </span>
-            ` : "";
-            return `
-              <div class="gk-comment-item">
-                <strong>${escapeHtml(c.autor || "Gast")}</strong> <small style="color:#64748b;">(${escapeHtml(formatDatum(c.createdAt))})</small>${cBadge}${cMod}
-                <div style="margin-top:4px;">${escapeHtml(c.text || "")}</div>
-              </div>
-            `;
-          }).join("");
-
-          return `
-            <article class="gk-post ${p.approved ? "" : "is-pending"}">
-              <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
-                <h4 style="margin:0; color:#003366; font-size:1.1rem;">${escapeHtml(p.titel || "Koch-Eintrag")}</h4>
-                <div>
-                  ${p.wocheLabel ? `<small style="color:#475569; margin-right:8px;">${escapeHtml(p.wocheLabel)}</small>` : ""}
-                  ${isMod ? badge : ""}
-                </div>
-              </div>
-              <div style="font-size:0.85rem; color:#475569; margin-top:4px;">
-                Von <strong>${escapeHtml(p.autor || "Teilnehmer/in")}</strong> · ${escapeHtml(formatDatum(p.createdAt))}
-              </div>
-              ${p.bildUrl ? `<img src="${escapeHtml(p.bildUrl)}" alt="${escapeHtml(p.titel)}" class="gk-post-img" loading="lazy">` : ""}
-              <p style="margin:8px 0 0; white-space:pre-line;">${escapeHtml(p.text || "")}</p>
-              ${modPostActions}
-
-              <div class="gk-comment-box">
-                <strong style="font-size:0.88rem; color:#003366;">💬 Kommentare (${(p.comments || []).length})</strong>
-                ${commentsHtml || '<div style="font-size:0.85rem; color:#64748b; margin-top:4px;">Noch keine Kommentare.</div>'}
-                <form class="gk-comment-form" data-post-id="${escapeHtml(p.id)}" style="margin-top:8px; display:flex; flex-wrap:wrap; gap:8px;">
-                  <input type="text" class="gk-input gk-c-autor" placeholder="Name / Kürzel" style="max-width:170px;">
-                  <input type="text" class="gk-input gk-c-text" placeholder="Kommentar schreiben …" required style="flex:1; min-width:180px;">
-                  <button type="submit" class="gk-btn" style="padding:8px 13px; font-size:0.86rem;">Kommentieren</button>
-                </form>
-              </div>
-            </article>
-          `;
-        }).join("");
-
-        feedList.querySelectorAll(".gk-comment-form").forEach(form => {
-          form.addEventListener("submit", async function (ev) {
-            ev.preventDefault();
-            const postId = form.dataset.postId;
-            const autor = form.querySelector(".gk-c-autor").value.trim();
-            const text = form.querySelector(".gk-c-text").value.trim();
-            if (!text) return;
-            try {
-              const resp = await fetch(WEB_APP_URL, {
-                method: "POST",
-                redirect: "follow",
-                headers: { "Content-Type": "text/plain;charset=utf-8" },
-                body: JSON.stringify({
-                  action: "submitKochenComment",
-                  postId: postId,
-                  autor: autor || (loggedAccount ? loggedAccount.displayName : "Gast"),
-                  text: text,
-                  mitmachCode: mitmachInput.value.trim(),
-                  username: loggedAccount ? loggedAccount.username : "",
-                  passwort: loggedAccount ? loggedAccount.passwort : ""
-                })
-              });
-              const res = await resp.json();
-              if (res && res.ok) {
-                form.querySelector(".gk-c-text").value = "";
-                await loadFeed(true);
-              } else {
-                alert((res && res.error) ? res.error : "Kommentar konnte nicht gespeichert werden.");
-              }
-            } catch (err) {
-              alert("Verbindungsfehler beim Kommentieren.");
-            }
-          });
-        });
-
-        feedList.querySelectorAll("[data-mod-post]").forEach(btn => {
-          btn.addEventListener("click", async function () {
-            const postId = btn.dataset.postId;
-            const mode = btn.dataset.modPost;
-            if (mode === "delete_post" && !confirm("Beitrag wirklich löschen?")) return;
-            await runModeration({ postId: postId, mode: mode });
-          });
-        });
-
-        feedList.querySelectorAll("[data-mod-comment]").forEach(btn => {
-          btn.addEventListener("click", async function () {
-            const postId = btn.dataset.postId;
-            const commentId = btn.dataset.commentId;
-            const mode = btn.dataset.modComment;
-            if (mode === "delete_comment" && !confirm("Kommentar wirklich löschen?")) return;
-            await runModeration({ postId: postId, commentId: commentId, mode: mode });
-          });
-        });
-      }
-
-      async function runModeration(extraPayload) {
-        const modMsg = document.getElementById("gk-mod-msg");
-        try {
-          const resp = await fetch(WEB_APP_URL, {
-            method: "POST",
-            redirect: "follow",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify(Object.assign({ action: "moderateKochen", modCode: modCodeActive }, extraPayload))
-          });
-          const res = await resp.json();
-          if (res && res.ok) {
-            modMsg.style.color = "#166534";
-            modMsg.textContent = "✓ Moderationsaktion gespeichert.";
-            await loadFeed(true);
-          } else {
-            modMsg.style.color = "#b91c1c";
-            modMsg.textContent = (res && res.error) ? res.error : "Aktion fehlgeschlagen.";
-          }
-        } catch (err) {
-          modMsg.style.color = "#b91c1c";
-          modMsg.textContent = "Verbindungsfehler bei der Moderation.";
-        }
-      }
 
       document.getElementById("gk-post-form").addEventListener("submit", async function (e) {
         e.preventDefault();
@@ -545,10 +301,9 @@
             preparedPhoto = null;
             document.getElementById("gk-foto-preview-wrap").style.display = "none";
             msgEl.style.color = "#166534";
-            msgEl.textContent = res.approved
-              ? "✓ Dein Koch-Eintrag ist sofort im Tagebuch veröffentlicht!"
-              : "✓ Dein Koch-Eintrag wurde eingereicht und erscheint nach Freigabe durch die Moderation.";
-            await loadFeed(true);
+            msgEl.innerHTML = res.approved
+              ? '✓ Eintrag veröffentlicht! <a href="gemeinsam-kochen-tagebuch.html">Jetzt im Tagebuch ansehen →</a>'
+              : '✓ Eintrag wurde zur Freigabe eingereicht. <a href="gemeinsam-kochen-tagebuch.html">Zur Tagebuchseite →</a>';
           } else {
             msgEl.style.color = "#b91c1c";
             msgEl.textContent = (res && res.error) ? res.error : "Eintrag konnte nicht gespeichert werden.";
@@ -560,35 +315,6 @@
           submitBtn.disabled = false;
         }
       });
-
-      document.getElementById("gk-mod-btn").addEventListener("click", async function () {
-        const code = modCodeInput.value.trim();
-        const modMsg = document.getElementById("gk-mod-msg");
-        if (!code) {
-          modMsg.style.color = "#b91c1c";
-          modMsg.textContent = "Bitte Moderator- oder Supermaster-Code eingeben.";
-          return;
-        }
-        modCodeActive = code;
-        document.getElementById("gk-mod-logout-btn").style.display = "inline-flex";
-        modMsg.style.color = "#004080";
-        modMsg.textContent = "Lade Moderations-Ansicht …";
-        await loadFeed(true);
-        modMsg.style.color = "#166534";
-        modMsg.textContent = "✓ Moderations-Ansicht aktiv (offene Einträge/Kommentare werden angezeigt).";
-      });
-
-      document.getElementById("gk-mod-logout-btn").addEventListener("click", async function () {
-        modCodeActive = "";
-        modCodeInput.value = "";
-        this.style.display = "none";
-        document.getElementById("gk-mod-msg").textContent = "Moderations-Ansicht beendet.";
-        await loadFeed(true);
-      });
-
-      document.getElementById("gk-refresh-btn").addEventListener("click", () => loadFeed(true));
-
-      loadFeed(false);
     });
   </script>
 </body>

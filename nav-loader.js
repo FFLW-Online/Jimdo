@@ -224,6 +224,7 @@ window.fetchFflwDynamicPages = async function (extraHiddenFiles) {
     "personen-akten.html",
     "seiten-steuerung.html",
     "gemeinsam-kochen.html",
+    "gemeinsam-kochen-tagebuch.html",
     "seiten-hits.html",
     "system-admin.html"
   ];

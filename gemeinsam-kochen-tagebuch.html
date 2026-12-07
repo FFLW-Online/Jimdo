@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gemeinsam kochen – Tagebuch &amp; Moderation – FFLW</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .tb-card {
+      background: #ffffff;
+      color: #111111;
+      border: 2px solid #c5d7eb;
+      border-left: 6px solid #004080;
+      border-radius: 10px;
+      padding: 18px 20px;
+      margin: 16px 0;
+      box-shadow: 0 3px 10px rgba(0, 64, 128, 0.08);
+    }
+    .tb-input {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #8faadc;
+      border-radius: 6px;
+      font-size: 15px;
+      color: #111111;
+      background: #ffffff;
+      box-sizing: border-box;
+      font-family: inherit;
+    }
+    .tb-btn {
+      background: #004080;
+      color: #ffffff !important;
+      border: none;
+      padding: 9px 15px;
+      border-radius: 7px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.9rem;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tb-btn:hover { filter: brightness(0.92); color: #ffffff !important; }
+    .tb-btn-green { background: #1e6b24; }
+    .tb-btn-amber { background: #b45309; }
+    .tb-btn-red { background: #b91c1c; }
+    .tb-btn-grey { background: #475569; }
+    .tb-post {
+      background: #f8fbff;
+      border: 1px solid #cbd5e1;
+      border-left: 5px solid #1e6b24;
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin: 14px 0;
+    }
+    .tb-post.is-pending {
+      background: #fffbeb;
+      border-left-color: #d97706;
+    }
+    .tb-post-img {
+      max-width: 100%;
+      max-height: 360px;
+      width: auto;
+      height: auto;
+      border-radius: 8px;
+      margin: 10px 0;
+      display: block;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    }
+    .tb-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .tb-badge-ok { background: #dcfce7; color: #166534; }
+    .tb-badge-wait { background: #fef3c7; color: #92400e; }
+    .tb-comment-box {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed #cbd5e1;
+    }
+    .tb-comment-item {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 8px 11px;
+      margin: 6px 0;
+      font-size: 0.9rem;
+    }
+    .tb-status { margin-top: 10px; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <a href="index.html" aria-label="Zur Startseite">
+      <img src="assets/images/logo-mit-text.png" alt="Freundeskreis Flüchtlinge Leutenbach und Winnenden">
+    </a>
+  </header>
+
+  <div class="layout">
+    <nav class="side-nav" id="main-nav" aria-label="Hauptnavigation"></nav>
+
+    <main class="content">
+      <section class="tb-card">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+          <div>
+            <h2 style="margin:0 0 6px 0; color:#003366;">📖 Gemeinsam kochen – Tagebuch</h2>
+            <p style="margin:0;">
+              Fortlaufende Wochen-Einträge mit Bildern und Kommentaren aus der Kochrunde.
+            </p>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <a href="gemeinsam-kochen.html" class="tb-btn tb-btn-green">✍️ Neuen Eintrag schreiben</a>
+            <button type="button" id="tb-refresh-btn" class="tb-btn tb-btn-grey">🔄 Aktualisieren</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="tb-card" style="border-left-color:#b45309;">
+        <h3 style="margin-top:0; color:#b45309;">🛡️ Freigabe &amp; Moderation</h3>
+        <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+          <input type="password" id="tb-mod-code" class="tb-input" placeholder="Freigabe-Code eingeben …" style="max-width:260px;">
+          <button type="button" id="tb-mod-btn" class="tb-btn tb-btn-amber">Freigabe-Ansicht öffnen</button>
+          <button type="button" id="tb-mod-logout-btn" class="tb-btn tb-btn-grey" style="display:none;">Beenden</button>
+        </div>
+        <div id="tb-mod-msg" class="tb-status"></div>
+      </section>
+
+      <section class="tb-card">
+        <div id="tb-feed-list">Lade Einträge …</div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="legal-footer">
+    <a href="impressum.html">Impressum</a> | <a href="datenschutz.html">Datenschutz</a>
+  </footer>
+
+  <script src="nav-loader.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzjtI-x26-DtKdZLR0B4JprIYRdi53iG2l8TKhz6HkwPYRe70eoPOcCOixRUDxEC0k7/exec";
+      let modCodeActive = "";
+
+      const modInput = document.getElementById("tb-mod-code");
+      const feedList = document.getElementById("tb-feed-list");
+      const modMsg = document.getElementById("tb-mod-msg");
+
+      if (typeof window.fflwNeutralizeCodeInput === "function") {
+        window.fflwNeutralizeCodeInput(modInput);
+      }
+
+      const savedMaster = sessionStorage.getItem("fflw_master_session_code")
+        || (window.FFLW_SupermasterDevice && window.FFLW_SupermasterDevice.getCode())
+        || "";
+      if (savedMaster) {
+        modCodeActive = savedMaster;
+        modInput.value = savedMaster;
+        document.getElementById("tb-mod-logout-btn").style.display = "inline-flex";
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function formatDatum(iso) {
+        if (!iso) return "";
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return iso;
+        return d.toLocaleString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+      }
+
+      async function loadFeed(forceRefresh = false) {
+        feedList.innerHTML = "Lade Einträge …";
+        try {
+          const qs = new URLSearchParams({
+            action: "getKochenFeed",
+            modCode: modCodeActive || "",
+            refresh: forceRefresh ? "1" : "0",
+            t: String(Date.now())
+          });
+          const resp = await fetch(`${WEB_APP_URL}?${qs.toString()}`, { redirect: "follow", cache: "no-store" });
+          const data = await resp.json();
+          if (!data || !data.ok) {
+            feedList.innerHTML = "<p>Einträge konnten aktuell nicht geladen werden.</p>";
+            return;
+          }
+          renderPosts(data.posts || [], !!data.isMod);
+        } catch (err) {
+          feedList.innerHTML = "<p>Verbindungsfehler beim Laden.</p>";
+        }
+      }
+
+      function renderPosts(posts, isMod) {
+        if (!posts.length) {
+          feedList.innerHTML = "<p>Noch keine Einträge im Tagebuch.</p>";
+          return;
+        }
+        feedList.innerHTML = posts.map(p => {
+          const badge = p.approved
+            ? '<span class="tb-badge tb-badge-ok">Freigegeben</span>'
+            : '<span class="tb-badge tb-badge-wait">Wartet auf Freigabe</span>';
+          const modPostActions = isMod ? `
+            <div style="margin-top:10px; display:flex; flex-wrap:wrap; gap:8px;">
+              ${!p.approved ? `<button type="button" class="tb-btn tb-btn-green" style="padding:6px 12px; font-size:0.82rem;" data-mod-post="approve_post" data-post-id="${escapeHtml(p.id)}">✓ Beitrag freigeben</button>` : ""}
+              <button type="button" class="tb-btn tb-btn-red" style="padding:6px 12px; font-size:0.82rem;" data-mod-post="delete_post" data-post-id="${escapeHtml(p.id)}">🗑️ Beitrag löschen</button>
+            </div>
+          ` : "";
+
+          const commentsHtml = (p.comments || []).map(c => {
+            const cBadge = c.approved ? "" : ' <span class="tb-badge tb-badge-wait">Wartet</span>';
+            const cMod = isMod ? `
+              <span style="margin-left:8px;">
+                ${!c.approved ? `<button type="button" class="tb-btn tb-btn-green" style="padding:3px 8px; font-size:0.75rem;" data-mod-comment="approve_comment" data-post-id="${escapeHtml(p.id)}" data-comment-id="${escapeHtml(c.id)}">Freigeben</button>` : ""}
+                <button type="button" class="tb-btn tb-btn-red" style="padding:3px 8px; font-size:0.75rem;" data-mod-comment="delete_comment" data-post-id="${escapeHtml(p.id)}" data-comment-id="${escapeHtml(c.id)}">Löschen</button>
+              </span>
+            ` : "";
+            return `
+              <div class="tb-comment-item">
+                <strong>${escapeHtml(c.autor || "Gast")}</strong> <small style="color:#64748b;">(${escapeHtml(formatDatum(c.createdAt))})</small>${cBadge}${cMod}
+                <div style="margin-top:4px;">${escapeHtml(c.text || "")}</div>
+              </div>
+            `;
+          }).join("");
+
+          return `
+            <article class="tb-post ${p.approved ? "" : "is-pending"}">
+              <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+                <h4 style="margin:0; color:#003366; font-size:1.1rem;">${escapeHtml(p.titel || "Koch-Eintrag")}</h4>
+                <div>
+                  ${p.wocheLabel ? `<small style="color:#475569; margin-right:8px;">${escapeHtml(p.wocheLabel)}</small>` : ""}
+                  ${isMod ? badge : ""}
+                </div>
+              </div>
+              <div style="font-size:0.85rem; color:#475569; margin-top:4px;">
+                Von <strong>${escapeHtml(p.autor || "Teilnehmer/in")}</strong> · ${escapeHtml(formatDatum(p.createdAt))}
+              </div>
+              ${p.bildUrl ? `<img src="${escapeHtml(p.bildUrl)}" alt="${escapeHtml(p.titel)}" class="tb-post-img" loading="lazy">` : ""}
+              <p style="margin:8px 0 0; white-space:pre-line;">${escapeHtml(p.text || "")}</p>
+              ${modPostActions}
+
+              <div class="tb-comment-box">
+                <strong style="font-size:0.88rem; color:#003366;">💬 Kommentare (${(p.comments || []).length})</strong>
+                ${commentsHtml || '<div style="font-size:0.85rem; color:#64748b; margin-top:4px;">Noch keine Kommentare.</div>'}
+                <form class="tb-comment-form" data-post-id="${escapeHtml(p.id)}" style="margin-top:8px; display:flex; flex-wrap:wrap; gap:8px;">
+                  <input type="text" class="tb-input tb-c-code" placeholder="Mitmach-Code" style="max-width:140px;">
+                  <input type="text" class="tb-input tb-c-autor" placeholder="Name / Kürzel" style="max-width:160px;">
+                  <input type="text" class="tb-input tb-c-text" placeholder="Kommentar schreiben …" required style="flex:1; min-width:180px;">
+                  <button type="submit" class="tb-btn" style="padding:8px 13px; font-size:0.86rem;">Kommentieren</button>
+                </form>
+              </div>
+            </article>
+          `;
+        }).join("");
+
+        feedList.querySelectorAll(".tb-comment-form").forEach(form => {
+          const cCodeEl = form.querySelector(".tb-c-code");
+          if (typeof window.fflwNeutralizeCodeInput === "function") {
+            window.fflwNeutralizeCodeInput(cCodeEl);
+          }
+          form.addEventListener("submit", async function (ev) {
+            ev.preventDefault();
+            const postId = form.dataset.postId;
+            const mCode = cCodeEl.value.trim();
+            const autor = form.querySelector(".tb-c-autor").value.trim();
+            const text = form.querySelector(".tb-c-text").value.trim();
+            if (!text) return;
+            try {
+              const resp = await fetch(WEB_APP_URL, {
+                method: "POST",
+                redirect: "follow",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify({
+                  action: "submitKochenComment",
+                  postId: postId,
+                  autor: autor || "Gast",
+                  text: text,
+                  mitmachCode: mCode
+                })
+              });
+              const res = await resp.json();
+              if (res && res.ok) {
+                form.querySelector(".tb-c-text").value = "";
+                await loadFeed(true);
+              } else {
+                alert((res && res.error) ? res.error : "Kommentar konnte nicht gespeichert werden.");
+              }
+            } catch (err) {
+              alert("Verbindungsfehler beim Kommentieren.");
+            }
+          });
+        });
+
+        feedList.querySelectorAll("[data-mod-post]").forEach(btn => {
+          btn.addEventListener("click", async function () {
+            const postId = btn.dataset.postId;
+            const mode = btn.dataset.modPost;
+            if (mode === "delete_post" && !confirm("Beitrag wirklich löschen?")) return;
+            await runModeration({ postId: postId, mode: mode });
+          });
+        });
+
+        feedList.querySelectorAll("[data-mod-comment]").forEach(btn => {
+          btn.addEventListener("click", async function () {
+            const postId = btn.dataset.postId;
+            const commentId = btn.dataset.commentId;
+            const mode = btn.dataset.modComment;
+            if (mode === "delete_comment" && !confirm("Kommentar wirklich löschen?")) return;
+            await runModeration({ postId: postId, commentId: commentId, mode: mode });
+          });
+        });
+      }
+
+      async function runModeration(extraPayload) {
+        try {
+          const resp = await fetch(WEB_APP_URL, {
+            method: "POST",
+            redirect: "follow",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(Object.assign({ action: "moderateKochen", modCode: modCodeActive }, extraPayload))
+          });
+          const res = await resp.json();
+          if (res && res.ok) {
+            modMsg.style.color = "#166534";
+            modMsg.textContent = "✓ Aktion gespeichert.";
+            await loadFeed(true);
+          } else {
+            modMsg.style.color = "#b91c1c";
+            modMsg.textContent = (res && res.error) ? res.error : "Aktion fehlgeschlagen.";
+          }
+        } catch (err) {
+          modMsg.style.color = "#b91c1c";
+          modMsg.textContent = "Verbindungsfehler.";
+        }
+      }
+
+      document.getElementById("tb-mod-btn").addEventListener("click", async function () {
+        const code = modInput.value.trim();
+        if (!code) {
+          modMsg.style.color = "#b91c1c";
+          modMsg.textContent = "Bitte Freigabe-Code eingeben.";
+          return;
+        }
+        modCodeActive = code;
+        document.getElementById("tb-mod-logout-btn").style.display = "inline-flex";
+        modMsg.style.color = "#004080";
+        modMsg.textContent = "Lade Einträge …";
+        await loadFeed(true);
+        modMsg.style.color = "#166534";
+        modMsg.textContent = "✓ Freigabe-Ansicht aktiv.";
+      });
+
+      document.getElementById("tb-mod-logout-btn").addEventListener("click", async function () {
+        modCodeActive = "";
+        modInput.value = "";
+        this.style.display = "none";
+        modMsg.textContent = "Freigabe-Ansicht beendet.";
+        await loadFeed(true);
+      });
+
+      document.getElementById("tb-refresh-btn").addEventListener("click", () => loadFeed(true));
+
+      loadFeed(false);
+    });
+  </script>
+</body>
+</html>
