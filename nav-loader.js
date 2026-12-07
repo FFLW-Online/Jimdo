@@ -1448,137 +1448,111 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 
 
+
+
 // ============================================================================
-// 7. SUPERMASTER-MENÜ IN ROT (NUR IM SUPERMASTER-MODUS SICHTBAR)
+// 7. SUPERMASTER-MENÜPUNKTE GANZ OBEN IM NORMALEN MENÜ (WEISS AUF BLAU, OHNE EMOJIS)
 // ============================================================================
 window.fflwRenderSupermasterLeftMenu = async function () {
   const isSm = !!(window.FFLW_SupermasterDevice && window.FFLW_SupermasterDevice.isActive());
-  const existingMenu = document.getElementById("fflw-supermaster-left-menu");
+  const existingItem = document.getElementById("fflw-supermaster-menu-item");
   if (!isSm) {
-    if (existingMenu) existingMenu.remove();
+    if (existingItem) existingItem.remove();
     return;
   }
 
   const navContainer = document.getElementById("main-nav");
   if (!navContainer) return;
+  const navList = navContainer.querySelector("#nav-list") || navContainer.querySelector("ul");
+  if (!navList) return;
 
   if (!document.getElementById("fflw-sm-menu-style")) {
     const st = document.createElement("style");
     st.id = "fflw-sm-menu-style";
     st.textContent = `
-      #fflw-supermaster-left-menu {
-        margin-top: 14px;
-        border: 2px solid #b91c1c;
-        border-radius: 8px;
-        background: #fff5f5;
-        padding: 8px 10px;
-        box-shadow: 0 2px 8px rgba(185, 28, 28, 0.14);
-      }
-      #fflw-supermaster-left-menu summary {
-        list-style: none;
-        cursor: pointer;
-        font-weight: 800;
-        color: #991b1b;
-        font-size: 0.96rem;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 6px;
-        padding: 4px 2px;
-      }
-      #fflw-supermaster-left-menu summary::-webkit-details-marker { display: none; }
-      .fflw-sm-sublist {
-        list-style: none;
-        margin: 8px 0 0 0;
-        padding: 6px 0 0 0;
-        border-top: 1px solid #fecaca;
-        max-height: 360px;
-        overflow-y: auto;
-      }
-      .fflw-sm-sublist li {
-        margin: 3px 0;
-      }
-      .fflw-sm-sublist a {
-        color: #b91c1c !important;
+      #fflw-supermaster-menu-item > details > summary {
+        background-color: #004080;
+        color: #ffffff;
         font-weight: 700;
-        font-size: 0.86rem;
+        cursor: pointer;
+      }
+      #fflw-supermaster-menu-item ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      #fflw-supermaster-menu-item ul li a,
+      #fflw-supermaster-menu-item ul li button.fflw-sm-plain-action {
+        background-color: #004080;
+        color: #ffffff;
+        font-weight: 600;
         text-decoration: none;
         display: block;
-        padding: 3px 6px;
-        border-radius: 5px;
       }
-      .fflw-sm-sublist a:hover {
-        background: #fee2e2;
-        color: #7f1d1d !important;
-        text-decoration: underline;
-      }
-      .fflw-sm-print-btn {
-        margin-top: 8px;
-        width: 100%;
-        background: #b91c1c;
-        color: #ffffff;
+      #fflw-supermaster-menu-item button.fflw-sm-plain-action {
         border: none;
-        border-radius: 6px;
-        padding: 6px 10px;
-        font-size: 0.84rem;
-        font-weight: 700;
+        width: 100%;
+        text-align: left;
+        font-family: inherit;
+        font-size: inherit;
         cursor: pointer;
-      }
-      .fflw-sm-print-btn:hover {
-        background: #991b1b;
       }
     `;
     (document.head || document.documentElement).appendChild(st);
   }
 
-  let pages = [];
+  let hiddenOrExtraPages = [];
   try {
     if (typeof window.fetchFflwDynamicPages === "function") {
       const res = await window.fetchFflwDynamicPages([]);
       if (res && Array.isArray(res.pages)) {
-        pages = res.pages.map(p => ({ file: p.file, title: p.title }));
+        hiddenOrExtraPages = res.pages
+          .filter(p => p.isHidden || p.file === "master.html" || p.file === "unterlagen.html")
+          .map(p => ({ file: p.file, title: p.title }));
       }
     }
   } catch (e) {}
 
-  const extraImportant = [
-    { file: "passbild-upload.html", title: "Passbild Upload" },
-    { file: "passbild-auswertung.html", title: "Passbild Auswertung (Druck)" }
+  const extraPages = [
+    { file: "passbild-auswertung.html", title: "Passbild-Auswertung" },
+    { file: "passbild-upload.html", title: "Passbild-Upload" },
+    { file: "master.html", title: "Master-Cockpit" },
+    { file: "unterlagen.html", title: "Unterlagen" }
   ];
-  const seenFiles = new Set(pages.map(p => p.file));
-  extraImportant.forEach(ex => {
-    if (!seenFiles.has(ex.file)) {
-      pages.push(ex);
-      seenFiles.add(ex.file);
+  const seen = new Set(hiddenOrExtraPages.map(p => p.file));
+  extraPages.forEach(ep => {
+    if (!seen.has(ep.file)) {
+      hiddenOrExtraPages.push(ep);
+      seen.add(ep.file);
     }
   });
-  pages.sort((a, b) => a.file.localeCompare(b.file, "de"));
+  hiddenOrExtraPages.sort((a, b) => a.title.localeCompare(b.title, "de"));
 
-  const linksHtml = pages.map(p => {
+  const subLinksHtml = hiddenOrExtraPages.map(p => {
     const href = (p.file === "master.html" || p.file === "unterlagen.html")
       ? `${p.file}?nomask=1`
       : p.file;
-    return `<li><a href="${href}" title="${p.file}">🔴 ${p.title} <span style="opacity:0.72; font-size:0.76rem;">(${p.file})</span></a></li>`;
+    return `<li><a href="${href}">${p.title}</a></li>`;
   }).join("");
 
-  let detailsEl = document.getElementById("fflw-supermaster-left-menu");
-  if (!detailsEl) {
-    detailsEl = document.createElement("details");
-    detailsEl.id = "fflw-supermaster-left-menu";
-    detailsEl.setAttribute("open", "");
-    navContainer.appendChild(detailsEl);
+  let liEl = document.getElementById("fflw-supermaster-menu-item");
+  if (!liEl) {
+    liEl = document.createElement("li");
+    liEl.id = "fflw-supermaster-menu-item";
+    navList.insertBefore(liEl, navList.firstChild);
   }
 
-  detailsEl.innerHTML = `
-    <summary>
-      <span>👑 Supermaster</span>
-      <span style="font-size:0.75rem; background:#fee2e2; color:#991b1b; padding:1px 6px; border-radius:999px;">${pages.length}</span>
-    </summary>
-    <ul class="fflw-sm-sublist">${linksHtml}</ul>
-    <button type="button" id="fflw-sm-quick-print" class="fflw-sm-print-btn">🖨️ Aktuelle Seite drucken</button>
+  liEl.innerHTML = `
+    <details open>
+      <summary>Supermaster</summary>
+      <ul>
+        ${subLinksHtml}
+        <li><button type="button" id="fflw-sm-print-page-btn" class="fflw-sm-plain-action">Aktuelle Seite drucken</button></li>
+      </ul>
+    </details>
   `;
 
-  const printBtn = document.getElementById("fflw-sm-quick-print");
+  const printBtn = document.getElementById("fflw-sm-print-page-btn");
   if (printBtn) {
     printBtn.addEventListener("click", () => window.print());
   }
@@ -1589,5 +1563,5 @@ document.addEventListener("DOMContentLoaded", function () {
     if (typeof window.fflwRenderSupermasterLeftMenu === "function") {
       window.fflwRenderSupermasterLeftMenu();
     }
-  }, 220);
+  }, 240);
 });
