@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Eigenes Konto anlegen &amp; Login | Freundeskreis Flüchtlinge Leutenbach &amp; Winnenden</title>
+  <title>Eigenes Konto (Basic) &amp; Login | Freundeskreis Flüchtlinge Leutenbach &amp; Winnenden</title>
   <link rel="stylesheet" href="style.css">
   <style>
     .kt-hero {
@@ -17,7 +17,7 @@
     }
     .kt-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
       gap: 16px;
     }
     .kt-card {
@@ -28,17 +28,34 @@
       padding: 18px 20px;
     }
     .kt-card.green { border-top-color: #2e7d32; }
-    .kt-label { display: block; font-weight: bold; color: #003366; margin: 10px 0 4px 0; font-size: 0.93rem; }
-    .kt-input {
-      width: 100%; padding: 10px 12px; border: 1.5px solid #94a3b8; border-radius: 6px; font-size: 16px; box-sizing: border-box;
+    .kt-label { display: block; font-weight: bold; color: #003366; margin: 11px 0 4px 0; font-size: 0.94rem; }
+    .kt-help { display: block; font-size: 0.84rem; color: #475569; margin: 2px 0 5px 0; line-height: 1.4; }
+    .kt-input, .kt-select {
+      width: 100%; padding: 10px 12px; border: 1.5px solid #94a3b8; border-radius: 6px; font-size: 16px; box-sizing: border-box; background: #fff;
+    }
+    .kt-checks {
+      display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px;
+    }
+    .kt-check-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 999px;
+      padding: 6px 12px; font-size: 0.9rem; cursor: pointer;
     }
     .kt-btn {
       background: #004080; color: #ffffff; border: none; padding: 11px 18px; border-radius: 7px; font-weight: bold; font-size: 0.96rem; cursor: pointer; margin-top: 12px;
+      text-decoration: none; display: inline-block;
     }
     .kt-btn-green { background: #2e7d32; }
     .kt-btn-grey { background: #64748b; }
+    .kt-btn-amber { background: #b45309; }
     .kt-active-box {
       background: #f0fdf4; border: 2px solid #4ade80; border-left: 6px solid #16a34a; border-radius: 10px; padding: 16px 20px; margin-bottom: 18px; display: none;
+    }
+    .kt-ext-box {
+      background: #fffbeb; border: 1.5px solid #f59e0b; border-left: 6px solid #d97706; border-radius: 10px; padding: 14px 18px; margin-top: 14px;
+    }
+    .kt-avatar-preview {
+      width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 2px solid #004080; display: none; margin-top: 8px;
     }
   </style>
 </head>
@@ -53,37 +70,104 @@
     <nav class="side-nav" id="main-nav" aria-label="Hauptnavigation"></nav>
 
     <main class="content">
-      <h2>👤 Eigenes Konto anlegen &amp; verwalten</h2>
+      <h2>👤 Eigenes Konto (Basic) anlegen &amp; verwalten</h2>
 
       <section class="kt-hero">
-        <h3 style="margin-top:0; color:#003366;">Warum lohnt sich ein eigenes Konto beim Freundeskreis?</h3>
+        <h3 style="margin-top:0; color:#003366;">Warum lohnt sich das Konto Basic beim Freundeskreis?</h3>
         <ul style="margin:6px 0;">
-          <li><strong>Kein ständiges Neu-Eintippen:</strong> Einmal eingeloggt, sind Name, Kontakt und deine 6-stellige Nummer automatisch für <strong>Schatzsuche, Bedarfsanmeldung, Möbel-Reservierungen und Radanfragen</strong> bereit.</li>
-          <li><strong>Keine Verwechslung bei Namen:</strong> Wenn Namen aus anderen Sprachen ins Deutsche übertragen werden, gibt es oft verschiedene Schreibweisen – dein Konto ordnet alles eindeutig dir zu.</li>
-          <li><strong>🕵️ Anonym-Option jederzeit umschaltbar:</strong> Wenn du möchtest, kannst du dein Konto mit einem Klick auf <strong>„Anonym“</strong> umstellen – dann erscheint nach außen hin nicht dein Klarnamen.</li>
-          <li><strong>Prüfung &amp; Freischaltung durch unser Team:</strong> Nach der Registrierung prüfen wir dein Konto kurz und schalten es frei. Falls du dein Passwort einmal vergisst, kann unser Team dir weiterhelfen.</li>
+          <li><strong>Schneller ausfüllen bei Möbel &amp; Schatzsuche:</strong> Deine Angaben werden bei Möbelanfragen/Bestellungen und der Schatzsuche automatisch vorausgefüllt – bleiben dort aber jederzeit editierbar (z. B. nach einem Umzug).</li>
+          <li><strong>Jederzeit selbst änderbar:</strong> Alle Angaben (wie Adresse, Kontakt, Sprachen oder Wohnsituation) kannst du später selbst anpassen.</li>
+          <li><strong>Für alle offen:</strong> Auch einheimische Helfende und Möbelspender können ein Konto nutzen und z. B. ihr Herkunftsland angeben.</li>
+          <li><strong>Für Möbelbestellungen sinnvoll:</strong> Wenn du vorhast, Möbel anzufragen oder zu bestellen, lohnt sich zusätzlich unser Bereich <strong>„Konto erweitert“</strong> (Stockwerk, Aufzug, Transportdetails) – das ist dort als eigene Unterseite möglich, aber keine Pflicht.</li>
         </ul>
         <p style="margin-bottom:0; font-size:0.92rem; color:#1e3a8a;">
-          <em>Hinweis:</em> Auch <strong>ohne eigenes Konto</strong> kannst du im Warenhaus weiterhin jederzeit Angebote mit dem vom Team mitgeteilten Zugangscode reservieren!
+          <em>Hinweis:</em> Auch <strong>ohne Konto</strong> kannst du Angebote weiterhin mit dem Zugangscode des Teams anfragen.
         </p>
       </section>
 
-      <!-- Aktives Konto Panel (wenn eingeloggt) -->
+      <!-- Aktives Konto + Selbstbearbeitung -->
       <section id="kt-logged-in-box" class="kt-active-box">
         <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
-          <div>
-            <h3 style="margin:0; color:#14532d;">✓ Du bist angemeldet: <span id="kt-disp-user"></span></h3>
-            <p id="kt-disp-details" style="margin:4px 0 0 0; font-size:0.93rem;"></p>
+          <div style="display:flex; align-items:center; gap:12px;">
+            <img id="kt-active-avatar" src="" alt="Profilbild" style="width:56px; height:56px; border-radius:50%; object-fit:cover; display:none; border:2px solid #16a34a;">
+            <div>
+              <h3 style="margin:0; color:#14532d;">✓ Du bist angemeldet: <span id="kt-disp-user"></span></h3>
+              <p id="kt-disp-details" style="margin:4px 0 0 0; font-size:0.93rem;"></p>
+            </div>
           </div>
-          <button type="button" id="kt-logout-btn" class="kt-btn kt-btn-grey" style="margin-top:0;">Abmelden</button>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <a href="konto-erweitert.html" class="kt-btn kt-btn-amber" style="margin-top:0;">🪜 Konto erweitert (Möbel &amp; Wohnen)</a>
+            <button type="button" id="kt-logout-btn" class="kt-btn kt-btn-grey" style="margin-top:0;">Abmelden</button>
+          </div>
         </div>
-        <div style="margin-top:12px; padding-top:12px; border-top:1px solid #86efac;">
-          <label style="display:flex; align-items:center; gap:10px; font-weight:bold; cursor:pointer; color:#14532d;">
-            <input type="checkbox" id="kt-anonym-toggle" style="width:20px; height:20px;">
-            🕵️ Konto auf „Anonym“ stellen (bei Anfragen und Einträgen keinen Klarnamen anzeigen)
-          </label>
-          <div id="kt-pref-msg" style="margin-top:6px; font-weight:bold; font-size:0.9rem;"></div>
-        </div>
+
+        <form id="kt-edit-form" style="margin-top:14px; padding-top:14px; border-top:1px solid #86efac;">
+          <h4 style="margin:0 0 8px 0; color:#14532d;">✏️ Meine Basis-Daten selbst ändern</h4>
+          <div class="kt-grid">
+            <div>
+              <label class="kt-label" for="kt-edit-vorname">Vorname *</label>
+              <input type="text" id="kt-edit-vorname" class="kt-input" required>
+            </div>
+            <div>
+              <label class="kt-label" for="kt-edit-nachname">Nachname *</label>
+              <input type="text" id="kt-edit-nachname" class="kt-input" required>
+            </div>
+          </div>
+
+          <div class="kt-grid">
+            <div>
+              <label class="kt-label" for="kt-edit-telefon">Telefonnummer</label>
+              <input type="tel" id="kt-edit-telefon" class="kt-input" placeholder="z. B. 0171 ...">
+            </div>
+            <div>
+              <label class="kt-label" for="kt-edit-email">E-Mail-Adresse</label>
+              <input type="email" id="kt-edit-email" class="kt-input" placeholder="name@beispiel.de">
+            </div>
+          </div>
+
+          <label class="kt-label">Erreichbar über (Messenger / Kanal – jederzeit änderbar)</label>
+          <div class="kt-checks" id="kt-edit-channels">
+            <label class="kt-check-pill"><input type="checkbox" value="Handy (Anruf/SMS)"> Handy / Anruf / SMS</label>
+            <label class="kt-check-pill"><input type="checkbox" value="WhatsApp"> WhatsApp</label>
+            <label class="kt-check-pill"><input type="checkbox" value="Signal"> Signal</label>
+            <label class="kt-check-pill"><input type="checkbox" value="E-Mail"> E-Mail</label>
+          </div>
+
+          <div class="kt-grid">
+            <div>
+              <label class="kt-label" for="kt-edit-adresse">Aktuelle Adresse (Straße, Hausnr., PLZ, Ort)</label>
+              <input type="text" id="kt-edit-adresse" class="kt-input" placeholder="z. B. Hauptstr. 12, 71570 Oppenweiler">
+            </div>
+            <div>
+              <label class="kt-label" for="kt-edit-sprachen">Gesprochene Sprachen</label>
+              <input type="text" id="kt-edit-sprachen" class="kt-input" placeholder="z. B. Deutsch, Arabisch, Englisch">
+            </div>
+          </div>
+
+          <div class="kt-grid">
+            <div>
+              <label class="kt-label" for="kt-edit-geburt">Geburtsdatum (optional)</label>
+              <input type="date" id="kt-edit-geburt" class="kt-input">
+            </div>
+            <div>
+              <label class="kt-label" for="kt-edit-herkunft">Herkunftsland (optional – auch für Helfende/Spender)</label>
+              <input type="text" id="kt-edit-herkunft" class="kt-input" placeholder="z. B. Deutschland, Syrien, Ukraine …">
+            </div>
+          </div>
+
+          <label class="kt-label" for="kt-edit-status">Status / Unterkunft / Wohnsituation (optional)</label>
+          <input type="text" id="kt-edit-status" class="kt-input" placeholder="z. B. Gemeinschaftsunterkunft, eigene Wohnung, ehrenamtlich Helfende/r …">
+
+          <div style="margin-top:12px;">
+            <label style="display:flex; align-items:center; gap:10px; font-weight:bold; cursor:pointer; color:#14532d;">
+              <input type="checkbox" id="kt-anonym-toggle" style="width:20px; height:20px;">
+              🕵️ Konto auf „Anonym“ stellen (bei öffentlichen/externen Einträgen keinen Klarnamen anzeigen)
+            </label>
+          </div>
+
+          <button type="submit" id="kt-save-edit-btn" class="kt-btn kt-btn-green">💾 Änderungen speichern</button>
+          <div id="kt-pref-msg" style="margin-top:8px; font-weight:bold; font-size:0.92rem;"></div>
+        </form>
       </section>
 
       <div class="kt-grid">
@@ -100,33 +184,87 @@
             <button type="submit" id="kt-login-btn" class="kt-btn">Anmelden</button>
             <div id="kt-login-msg" style="margin-top:8px; font-weight:bold;"></div>
           </form>
+
+          <div class="kt-ext-box">
+            <strong>🪜 Konto erweitert (optional):</strong>
+            <p style="margin:6px 0 10px 0; font-size:0.9rem;">
+              Planst du Möbelbestellungen oder Möbelinteresse? Auf der Seite <strong>Konto erweitert</strong> kannst du Angaben wie Stockwerk, Aufzug und Transportdetails hinterlegen – oder später dort ergänzen.
+            </p>
+            <a href="konto-erweitert.html" class="kt-btn kt-btn-amber" style="margin-top:0;">Zur Unterseite „Konto erweitert“</a>
+          </div>
         </section>
 
-        <!-- Neu registrieren -->
+        <!-- Neu registrieren (Konto Basic) -->
         <section class="kt-card green">
-          <h3 style="margin-top:0; color:#1b5e20;">✨ Neues Konto beantragen</h3>
+          <h3 style="margin-top:0; color:#1b5e20;">✨ Neues Konto (Basic) anlegen</h3>
           <form id="kt-reg-form">
             <label class="kt-label" for="kt-reg-user">Gewünschter Benutzername * <small>(mind. 3 Zeichen, ohne Leerzeichen)</small></label>
             <input type="text" id="kt-reg-user" class="kt-input" required minlength="3" placeholder="z. B. ahmad.k">
 
-            <label class="kt-label" for="kt-reg-pass">Eigenes Passwort * <small>(Vorgabe: mind. 6 Zeichen)</small></label>
-            <input type="text" id="kt-reg-pass" class="kt-input" required minlength="6" placeholder="Mindestens 6 Zeichen">
+            <label class="kt-label" for="kt-reg-pass">Eigenes Passwort * <small>(mind. 6 Zeichen)</small></label>
+            <input type="password" id="kt-reg-pass" class="kt-input" required minlength="6" placeholder="Mindestens 6 Zeichen">
 
-            <label class="kt-label" for="kt-reg-name">Vor- und Nachname *</label>
-            <input type="text" id="kt-reg-name" class="kt-input" required placeholder="Dein Name">
+            <div class="kt-grid">
+              <div>
+                <label class="kt-label" for="kt-reg-vorname">Vorname *</label>
+                <input type="text" id="kt-reg-vorname" class="kt-input" required placeholder="Vorname">
+              </div>
+              <div>
+                <label class="kt-label" for="kt-reg-nachname">Nachname *</label>
+                <input type="text" id="kt-reg-nachname" class="kt-input" required placeholder="Nachname">
+              </div>
+            </div>
 
-            <label class="kt-label" for="kt-reg-kontakt">Telefon / WhatsApp oder E-Mail *</label>
-            <input type="text" id="kt-reg-kontakt" class="kt-input" required placeholder="Für Rückfragen & Freischaltung">
+            <label class="kt-label" for="kt-reg-telefon">Telefonnummer <small>(Telefon oder E-Mail ist Pflicht)</small></label>
+            <input type="tel" id="kt-reg-telefon" class="kt-input" placeholder="z. B. 0171 1234567">
 
-            <label class="kt-label" for="kt-reg-code">Bestehende 6-stellige Nummer (optional)</label>
-            <input type="text" id="kt-reg-code" class="kt-input" inputmode="numeric" maxlength="10" placeholder="Falls du schon eine Schatzsuche-Nummer hast">
+            <label class="kt-label" for="kt-reg-email">E-Mail-Adresse <small>(Telefon oder E-Mail ist Pflicht)</small></label>
+            <input type="email" id="kt-reg-email" class="kt-input" placeholder="name@beispiel.de">
 
-            <label style="display:flex; align-items:center; gap:8px; margin-top:10px; font-size:0.92rem; cursor:pointer;">
+            <label class="kt-label">Welchen Messenger / Kanal nutzt du?</label>
+            <span class="kt-help">Bitte ankreuzen, wie wir dich gut erreichen können. Kann später jederzeit geändert werden.</span>
+            <div class="kt-checks" id="kt-reg-channels">
+              <label class="kt-check-pill"><input type="checkbox" value="Handy (Anruf/SMS)"> Handy / Anruf / SMS</label>
+              <label class="kt-check-pill"><input type="checkbox" value="WhatsApp"> WhatsApp</label>
+              <label class="kt-check-pill"><input type="checkbox" value="Signal"> Signal</label>
+              <label class="kt-check-pill"><input type="checkbox" value="E-Mail"> E-Mail</label>
+            </div>
+
+            <label class="kt-label" for="kt-reg-sprachen">Welche Sprachen sprichst du? (optional)</label>
+            <span class="kt-help">Hilft bei Verständigung, Übersetzung und passender Begleitung. Später jederzeit änderbar.</span>
+            <input type="text" id="kt-reg-sprachen" class="kt-input" placeholder="z. B. Deutsch, Arabisch, Ukrainisch, Englisch">
+
+            <label class="kt-label" for="kt-reg-geburt">Geburtsdatum (optional)</label>
+            <span class="kt-help">Warum hilfreich? Hilft z. B. bei altersgerechten Angeboten, Einordnungen oder Aktionen. Später jederzeit änderbar.</span>
+            <input type="date" id="kt-reg-geburt" class="kt-input">
+
+            <label class="kt-label" for="kt-reg-foto">Eigenes Bild hochladen (optional)</label>
+            <span class="kt-help">Warum hilfreich? So erkennt man sich bei Treffen oder bei der Möbel-Anfahrt leichter wieder. Später jederzeit änderbar.</span>
+            <input type="file" id="kt-reg-foto" class="kt-input" accept="image/*" style="padding:6px;">
+            <img id="kt-reg-foto-preview" src="" alt="Vorschau" class="kt-avatar-preview">
+
+            <label class="kt-label" for="kt-reg-herkunft">Herkunftsland (optional)</label>
+            <span class="kt-help">Auch für einheimische Helfende oder Möbelspender geeignet (z. B. bei Spenden oder Unterstützung). Später jederzeit änderbar.</span>
+            <input type="text" id="kt-reg-herkunft" class="kt-input" placeholder="z. B. Deutschland, Syrien, Ukraine …">
+
+            <label class="kt-label" for="kt-reg-status">Status / Unterkunft / Wohnsituation (optional)</label>
+            <span class="kt-help">z. B. aktuelle Wohnsituation, Unterkunft oder Status (ohne Aktennummer). Später jederzeit änderbar.</span>
+            <input type="text" id="kt-reg-status" class="kt-input" placeholder="z. B. Unterkunft, eigene Wohnung, Helfende/r …">
+
+            <label class="kt-label" for="kt-reg-adresse">Adresse (optional)</label>
+            <span class="kt-help">Straße, Hausnummer, PLZ und Ort – wird bei Möbelanfragen vorausgefüllt und bleibt editierbar.</span>
+            <input type="text" id="kt-reg-adresse" class="kt-input" placeholder="z. B. Musterstr. 5, 71570 Winnenden">
+
+            <div class="kt-ext-box">
+              <strong>Tipp für Möbelinteressierte:</strong> Wenn du vorhast, Möbel zu bestellen oder Möbelinteresse anzumelden, lohnt sich zusätzlich die Unterseite <a href="konto-erweitert.html"><strong>Konto erweitert</strong></a> (Stockwerk, Aufzug, Transportdetails) – ist aber keine Pflicht.
+            </div>
+
+            <label style="display:flex; align-items:center; gap:8px; margin-top:12px; font-size:0.92rem; cursor:pointer;">
               <input type="checkbox" id="kt-reg-anonym" style="width:18px; height:18px;">
               Direkt im <strong>Anonym-Modus</strong> starten
             </label>
 
-            <button type="submit" id="kt-reg-btn" class="kt-btn kt-btn-green">Konto beantragen</button>
+            <button type="submit" id="kt-reg-btn" class="kt-btn kt-btn-green">Konto (Basic) beantragen</button>
             <div id="kt-reg-msg" style="margin-top:8px; font-weight:bold;"></div>
           </form>
         </section>
@@ -147,6 +285,42 @@
   <script>
     document.addEventListener("DOMContentLoaded", function () {
       const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzjtI-x26-DtKdZLR0B4JprIYRdi53iG2l8TKhz6HkwPYRe70eoPOcCOixRUDxEC0k7/exec";
+      let regFotoDataUrl = "";
+
+      function getCheckedValues(containerId) {
+        return Array.from(document.querySelectorAll(`#${containerId} input[type="checkbox"]:checked`)).map(el => el.value);
+      }
+
+      function setCheckedValues(containerId, vals) {
+        const set = new Set(Array.isArray(vals) ? vals : []);
+        document.querySelectorAll(`#${containerId} input[type="checkbox"]`).forEach(el => {
+          el.checked = set.has(el.value);
+        });
+      }
+
+      function splitName(acc) {
+        let v = (acc.vorname || "").trim();
+        let n = (acc.nachname || "").trim();
+        if (!v && !n && acc.name) {
+          const parts = String(acc.name).trim().split(/\s+/);
+          v = parts.shift() || "";
+          n = parts.join(" ");
+        }
+        return { vorname: v, nachname: n };
+      }
+
+      document.getElementById("kt-reg-foto").addEventListener("change", function () {
+        const file = this.files && this.files[0];
+        const prev = document.getElementById("kt-reg-foto-preview");
+        if (!file) { regFotoDataUrl = ""; prev.style.display = "none"; return; }
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          regFotoDataUrl = String(ev.target.result || "");
+          prev.src = regFotoDataUrl;
+          prev.style.display = "block";
+        };
+        reader.readAsDataURL(file);
+      });
 
       function renderActiveAccount() {
         if (!window.FFLW_Account) return;
@@ -154,9 +328,26 @@
         const box = document.getElementById("kt-logged-in-box");
         if (acc && acc.username) {
           box.style.display = "block";
+          const { vorname, nachname } = splitName(acc);
+          const fullName = [vorname, nachname].filter(Boolean).join(" ") || acc.name || "-";
+          const kontaktAnzeige = [acc.telefon, acc.email].filter(Boolean).join(" | ") || acc.kontakt || "-";
           document.getElementById("kt-disp-user").textContent = acc.username;
           document.getElementById("kt-disp-details").textContent =
-            `Name: ${acc.name || "-"} | Kontakt: ${acc.kontakt || "-"} ${acc.code ? "| 6-stellige Nr.: " + acc.code : ""}`;
+            `Name: ${fullName} | Kontakt: ${kontaktAnzeige}${acc.adresse ? " | Adresse: " + acc.adresse : ""}`;
+
+          const av = document.getElementById("kt-active-avatar");
+          if (acc.fotoDataUrl) { av.src = acc.fotoDataUrl; av.style.display = "block"; } else { av.style.display = "none"; }
+
+          document.getElementById("kt-edit-vorname").value = vorname;
+          document.getElementById("kt-edit-nachname").value = nachname;
+          document.getElementById("kt-edit-telefon").value = acc.telefon || (!String(acc.kontakt || "").includes("@") ? (acc.kontakt || "") : "");
+          document.getElementById("kt-edit-email").value = acc.email || (String(acc.kontakt || "").includes("@") ? (acc.kontakt || "") : "");
+          setCheckedValues("kt-edit-channels", acc.kanaele || []);
+          document.getElementById("kt-edit-adresse").value = acc.adresse || "";
+          document.getElementById("kt-edit-sprachen").value = acc.sprachen || "";
+          document.getElementById("kt-edit-geburt").value = acc.geburt || "";
+          document.getElementById("kt-edit-herkunft").value = acc.herkunftsland || "";
+          document.getElementById("kt-edit-status").value = acc.statusWohnen || "";
           document.getElementById("kt-anonym-toggle").checked = !!acc.anonym;
         } else {
           box.style.display = "none";
@@ -169,15 +360,50 @@
         renderActiveAccount();
       });
 
-      document.getElementById("kt-anonym-toggle").addEventListener("change", async function () {
+      document.getElementById("kt-edit-form").addEventListener("submit", async function (e) {
+        e.preventDefault();
         if (!window.FFLW_Account) return;
         const acc = window.FFLW_Account.get();
         if (!acc || !acc.username) return;
+
+        const vorname = document.getElementById("kt-edit-vorname").value.trim();
+        const nachname = document.getElementById("kt-edit-nachname").value.trim();
+        const telefon = document.getElementById("kt-edit-telefon").value.trim();
+        const email = document.getElementById("kt-edit-email").value.trim();
         const msg = document.getElementById("kt-pref-msg");
+
+        if (!vorname || !nachname) {
+          msg.style.color = "#b91c1c";
+          msg.textContent = "Bitte Vorname und Nachname ausfüllen.";
+          return;
+        }
+        if (!telefon && !email) {
+          msg.style.color = "#b91c1c";
+          msg.textContent = "Bitte mindestens Telefonnummer oder E-Mail-Adresse angeben.";
+          return;
+        }
+
+        const fullName = `${vorname} ${nachname}`.trim();
+        const kontakt = [telefon, email].filter(Boolean).join(" / ");
+        const kanaele = getCheckedValues("kt-edit-channels");
+        const adresse = document.getElementById("kt-edit-adresse").value.trim();
+        const sprachen = document.getElementById("kt-edit-sprachen").value.trim();
+        const geburt = document.getElementById("kt-edit-geburt").value.trim();
+        const herkunftsland = document.getElementById("kt-edit-herkunft").value.trim();
+        const statusWohnen = document.getElementById("kt-edit-status").value.trim();
+        const anonym = document.getElementById("kt-anonym-toggle").checked;
+
         msg.style.color = "#b45309";
-        msg.textContent = "⏳ Speichere Einstellung …";
-        const newAnonym = this.checked;
-        window.FFLW_Account.save({ anonym: newAnonym });
+        msg.textContent = "⏳ Speichere Änderungen …";
+
+        const updatedPatch = {
+          vorname, nachname, name: fullName,
+          telefon, email, kontakt,
+          kanaele, adresse, sprachen, geburt, herkunftsland, statusWohnen, anonym
+        };
+        window.FFLW_Account.save(updatedPatch);
+        renderActiveAccount();
+
         try {
           const resp = await fetch(WEB_APP_URL, {
             method: "POST",
@@ -187,20 +413,22 @@
               action: "updateUserAccountPrefs",
               username: acc.username,
               passwort: acc.passwort || "",
-              anonym: newAnonym
+              ...updatedPatch
             })
           });
           const res = await resp.json();
           if (res && res.ok) {
+            if (res.account) window.FFLW_Account.save(res.account);
+            renderActiveAccount();
             msg.style.color = "#15803d";
-            msg.textContent = newAnonym ? "✓ Konto ist jetzt auf ANONYM gestellt." : "✓ Klarnamen-Anzeige wieder aktiv.";
+            msg.textContent = "✓ Deine Konto-Daten wurden gespeichert!";
           } else {
             msg.style.color = "#15803d";
-            msg.textContent = "✓ Lokal gespeichert.";
+            msg.textContent = "✓ Lokal im Konto gespeichert.";
           }
-        } catch (e) {
+        } catch (err) {
           msg.style.color = "#15803d";
-          msg.textContent = "✓ Lokal gespeichert.";
+          msg.textContent = "✓ Lokal im Konto gespeichert.";
         }
       });
 
@@ -244,6 +472,27 @@
         e.preventDefault();
         const btn = document.getElementById("kt-reg-btn");
         const msg = document.getElementById("kt-reg-msg");
+        const vorname = document.getElementById("kt-reg-vorname").value.trim();
+        const nachname = document.getElementById("kt-reg-nachname").value.trim();
+        const telefon = document.getElementById("kt-reg-telefon").value.trim();
+        const email = document.getElementById("kt-reg-email").value.trim();
+
+        if (!telefon && !email) {
+          msg.style.color = "#b91c1c";
+          msg.textContent = "Bitte mindestens eine Telefonnummer oder eine E-Mail-Adresse angeben.";
+          return;
+        }
+
+        const fullName = `${vorname} ${nachname}`.trim();
+        const kontakt = [telefon, email].filter(Boolean).join(" / ");
+        const kanaele = getCheckedValues("kt-reg-channels");
+        const sprachen = document.getElementById("kt-reg-sprachen").value.trim();
+        const geburt = document.getElementById("kt-reg-geburt").value.trim();
+        const herkunftsland = document.getElementById("kt-reg-herkunft").value.trim();
+        const statusWohnen = document.getElementById("kt-reg-status").value.trim();
+        const adresse = document.getElementById("kt-reg-adresse").value.trim();
+        const anonym = document.getElementById("kt-reg-anonym").checked;
+
         btn.disabled = true;
         msg.style.color = "#b45309";
         msg.textContent = "⏳ Sende Konto-Antrag …";
@@ -256,18 +505,30 @@
               action: "registerUserAccount",
               username: document.getElementById("kt-reg-user").value.trim(),
               passwort: document.getElementById("kt-reg-pass").value.trim(),
-              name: document.getElementById("kt-reg-name").value.trim(),
-              kontakt: document.getElementById("kt-reg-kontakt").value.trim(),
-              personenCode: document.getElementById("kt-reg-code").value.trim(),
-              anonym: document.getElementById("kt-reg-anonym").checked
+              vorname,
+              nachname,
+              name: fullName,
+              telefon,
+              email,
+              kontakt,
+              kanaele,
+              sprachen,
+              geburt,
+              herkunftsland,
+              statusWohnen,
+              adresse,
+              fotoDataUrl: regFotoDataUrl,
+              anonym
             })
           });
           const res = await resp.json();
           btn.disabled = false;
           if (res && res.ok) {
             msg.style.color = "#15803d";
-            msg.textContent = "✓ Dein Konto-Antrag ist eingegangen! Sobald unser Team ihn freigeschaltet hat, kannst du dich links einloggen.";
+            msg.textContent = "✓ Dein Konto-Antrag (Basic) ist eingegangen! Sobald unser Team ihn freigeschaltet hat, kannst du dich links anmelden.";
             document.getElementById("kt-reg-form").reset();
+            regFotoDataUrl = "";
+            document.getElementById("kt-reg-foto-preview").style.display = "none";
           } else {
             msg.style.color = "#b91c1c";
             msg.textContent = (res && res.error) || "Registrierung fehlgeschlagen.";

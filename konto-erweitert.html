@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Konto erweitert (Möbel &amp; Wohnen) | Freundeskreis Flüchtlinge Leutenbach &amp; Winnenden</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .ke-box {
+      background: #fffbeb; border: 1.5px solid #f59e0b; border-left: 6px solid #d97706;
+      border-radius: 10px; padding: 16px 20px; margin: 14px 0 18px 0; line-height: 1.55;
+    }
+    .ke-card {
+      background: #ffffff; border: 1.5px solid #cbd5e1; border-top: 5px solid #004080;
+      border-radius: 10px; padding: 20px;
+    }
+    .ke-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px;
+    }
+    .ke-label { display: block; font-weight: bold; color: #003366; margin: 10px 0 4px 0; font-size: 0.94rem; }
+    .ke-help { display: block; font-size: 0.84rem; color: #475569; margin: 0 0 5px 0; }
+    .ke-input, .ke-select, .ke-textarea {
+      width: 100%; padding: 10px 12px; border: 1.5px solid #94a3b8; border-radius: 6px;
+      font-size: 16px; box-sizing: border-box; background: #fff;
+    }
+    .ke-btn {
+      background: #004080; color: #ffffff; border: none; padding: 11px 18px;
+      border-radius: 7px; font-weight: bold; font-size: 0.96rem; cursor: pointer; margin-top: 14px;
+      text-decoration: none; display: inline-block;
+    }
+    .ke-btn-green { background: #2e7d32; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <a href="index.html" aria-label="Zur Startseite">
+      <img src="assets/images/logo-mit-text.png" alt="Freundeskreis Flüchtlinge Leutenbach und Winnenden">
+    </a>
+  </header>
+
+  <div class="layout">
+    <nav class="side-nav" id="main-nav" aria-label="Hauptnavigation"></nav>
+
+    <main class="content">
+      <h2>🪜 Konto erweitert – Wohn- &amp; Möbeltransport-Angaben</h2>
+
+      <section class="ke-box">
+        <h3 style="margin-top:0; color:#92400e;">Wozu dient „Konto erweitert“?</h3>
+        <p style="margin:6px 0;">
+          Dieses Erweiterte ist <strong>keine Pflicht</strong> für das Basiskonto. Wenn du aber öfter Möbel anfragst oder bestellst, spart es jedes Mal Tipp-Arbeit: Angaben zu Stockwerk, Aufzug, Adresse und Transport werden vorausgefüllt – und wenn du im Möbelformular etwas Neues einträgst, wird es bei eingeloggtem Konto automatisch mit übernommen.
+        </p>
+        <p style="margin:6px 0 0 0; font-size:0.92rem;">
+          Alles hier bleibt jederzeit editierbar (z. B. bei Umzug).
+        </p>
+      </section>
+
+      <div id="ke-not-logged-in" class="ke-card" style="display:none; border-top-color:#b45309;">
+        <h3 style="margin-top:0; color:#92400e;">Hinweis: Noch nicht eingeloggt</h3>
+        <p>Bitte melde dich zuerst auf der Seite <strong>Eigenes Konto (Basic)</strong> an, damit deine erweiterten Angaben fest deinem Konto zugeordnet werden können.</p>
+        <a href="konto-anlegen.html" class="ke-btn">Zum Konto-Login / Anlegen</a>
+      </div>
+
+      <form id="ke-form" class="ke-card" style="display:none;">
+        <h3 style="margin-top:0; color:#003366;">Angaben für Möbelbestellung &amp; Transport selbst bearbeiten</h3>
+
+        <label class="ke-label" for="ke-adresse">Wohnadresse / Liefer- oder Abholort *</label>
+        <span class="ke-help">Straße, Hausnummer, PLZ und Ort</span>
+        <input type="text" id="ke-adresse" class="ke-input" required placeholder="z. B. Gartenstr. 8, 71394 Kernen">
+
+        <div class="ke-grid">
+          <div>
+            <label class="ke-label" for="ke-stockwerk">Stockwerk</label>
+            <span class="ke-help">z. B. Erdgeschoss, 1. OG, 2. OG, 3. OG …</span>
+            <input type="text" id="ke-stockwerk" class="ke-input" placeholder="z. B. 2. Obergeschoss">
+          </div>
+          <div>
+            <label class="ke-label" for="ke-aufzug">Aufzug vorhanden?</label>
+            <span class="ke-help">Hilft bei schweren Möbeln / Schränken</span>
+            <select id="ke-aufzug" class="ke-select">
+              <option value="">Bitte wählen (optional)</option>
+              <option value="Ja (ausreichend groß)">Ja (ausreichend groß)</option>
+              <option value="Ja (klein / nur für Kleinteile)">Ja (klein / nur für Kleinteile)</option>
+              <option value="Nein (Treppenhaus)">Nein (Treppenhaus)</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="ke-label" for="ke-transport">Transportmöglichkeit / Fahrzeug</label>
+        <span class="ke-help">z. B. eigener PKW/Kombi, Transporter vorhanden, Unterstützung beim Tragen nötig</span>
+        <input type="text" id="ke-transport" class="ke-input" placeholder="z. B. Kein eigenes Auto, Transporthilfe erwünscht">
+
+        <label class="ke-label" for="ke-hinweis">Weitere Hinweise zu Wohnort / Übergabe / Möbelwunsch</label>
+        <span class="ke-help">z. B. Parken direkt vor dem Haus, enge Treppe, gewünschte Möbel</span>
+        <textarea id="ke-hinweis" class="ke-textarea" rows="3" placeholder="z. B. Parkplatz direkt vor dem Eingang, Abholung abends möglich"></textarea>
+
+        <button type="submit" id="ke-save-btn" class="ke-btn ke-btn-green">💾 Erweiterte Angaben speichern</button>
+        <a href="aktuelle-angebote.html" class="ke-btn" style="margin-left:8px;">🛋️ Zu den aktuellen Möbelangeboten</a>
+        <div id="ke-msg" style="margin-top:10px; font-weight:bold;"></div>
+      </form>
+    </main>
+  </div>
+
+  <section class="contact-block">
+    <p><strong>Freundeskreis Flüchtlinge Leutenbach &amp; Winnenden</strong></p>
+    <p><strong>Allgemeines:</strong> <a href="mailto:Kontakt@freundeleuwi.org">Kontakt@freundeleuwi.org</a></p>
+  </section>
+
+  <footer class="legal-footer">
+    <a href="impressum.html">Impressum</a> | <a href="datenschutz.html">Datenschutz</a>
+  </footer>
+
+  <script src="nav-loader.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzjtI-x26-DtKdZLR0B4JprIYRdi53iG2l8TKhz6HkwPYRe70eoPOcCOixRUDxEC0k7/exec";
+      const acc = window.FFLW_Account ? window.FFLW_Account.get() : null;
+      const notLogged = document.getElementById("ke-not-logged-in");
+      const form = document.getElementById("ke-form");
+
+      if (!acc || !acc.username) {
+        notLogged.style.display = "block";
+        return;
+      }
+      form.style.display = "block";
+
+      document.getElementById("ke-adresse").value = acc.adresse || "";
+      document.getElementById("ke-stockwerk").value = acc.stockwerk || "";
+      document.getElementById("ke-aufzug").value = acc.aufzug || "";
+      document.getElementById("ke-transport").value = acc.transport || "";
+      document.getElementById("ke-hinweis").value = acc.moebelHinweis || "";
+
+      form.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        const msg = document.getElementById("ke-msg");
+        const patch = {
+          adresse: document.getElementById("ke-adresse").value.trim(),
+          stockwerk: document.getElementById("ke-stockwerk").value.trim(),
+          aufzug: document.getElementById("ke-aufzug").value.trim(),
+          transport: document.getElementById("ke-transport").value.trim(),
+          moebelHinweis: document.getElementById("ke-hinweis").value.trim()
+        };
+        window.FFLW_Account.save(patch);
+        msg.style.color = "#b45309";
+        msg.textContent = "⏳ Speichere erweiterte Angaben …";
+
+        try {
+          const resp = await fetch(WEB_APP_URL, {
+            method: "POST",
+            redirect: "follow",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              action: "updateUserAccountPrefs",
+              username: acc.username,
+              passwort: acc.passwort || "",
+              ...patch
+            })
+          });
+          const res = await resp.json();
+          if (res && res.ok && res.account) window.FFLW_Account.save(res.account);
+          msg.style.color = "#15803d";
+          msg.textContent = "✓ Erweiterte Angaben gespeichert – stehen jetzt bei Möbelanfragen bereit!";
+        } catch (err) {
+          msg.style.color = "#15803d";
+          msg.textContent = "✓ Lokal im Konto gespeichert.";
+        }
+      });
+    });
+  </script>
+</body>
+</html>
