@@ -224,7 +224,9 @@ window.fetchFflwDynamicPages = async function (extraHiddenFiles) {
     "personen-akten.html",
     "seiten-steuerung.html",
     "seiten-hits.html",
-    "system-admin.html"
+    "system-admin.html",
+    "gruss-einreichen.html",
+    "danke-abschied.html"
   ];
 
   const extraHiddenSet = new Set(Array.isArray(extraHiddenFiles) ? extraHiddenFiles : []);
@@ -255,6 +257,8 @@ window.fetchFflwDynamicPages = async function (extraHiddenFiles) {
 
   let repoHtmlFiles = [];
   let source = "github";
+
+  // 1) GitHub-Tree abfragen (falls online/erreichbar)
   try {
     const ghUrl = `https://api.github.com/repos/${FFLW_GITHUB_OWNER}/${FFLW_GITHUB_REPO}/git/trees/${FFLW_GITHUB_BRANCH}?recursive=1`;
     const ghResp = await fetch(`${ghUrl}&t=${Date.now()}`, { cache: "no-store", headers: { "Accept": "application/vnd.github.v3+json" } });
@@ -268,13 +272,30 @@ window.fetchFflwDynamicPages = async function (extraHiddenFiles) {
     }
   } catch (e) {}
 
-  if (!repoHtmlFiles.length) {
+  // 2) Zusätzlich lokale Root-HTML-Dateien prüfen (z. B. gruss-einreichen.html, danke-abschied.html),
+  //    falls sie lokal oder in einem anderen Branch/Verzeichnis liegen, aber noch nicht in GitHub-Tree sind
+  const candidateFiles = Array.from(new Set([...repoHtmlFiles, ...hiddenManualFallback, ...navMap.keys()]));
+  const verifiedFiles = new Set(repoHtmlFiles);
+
+  await Promise.all(candidateFiles.map(async (file) => {
+    if (!file || !file.endsWith(".html") || file.includes("/")) return;
+    if (verifiedFiles.has(file)) return;
+    try {
+      const resp = await fetch(`${file}?t=${Date.now()}`, { method: "HEAD", cache: "no-store" });
+      if (resp && resp.ok) {
+        verifiedFiles.add(file);
+      } else if (resp && (resp.status === 405 || resp.status === 501)) {
+        const getResp = await fetch(`${file}?t=${Date.now()}`, { method: "GET", cache: "no-store" });
+        if (getResp && getResp.ok) verifiedFiles.add(file);
+      }
+    } catch (e) {}
+  }));
+
+  if (verifiedFiles.size > 0) {
+    repoHtmlFiles = Array.from(verifiedFiles);
+  } else {
     source = "fallback";
     repoHtmlFiles = Array.from(new Set([...navMap.keys(), ...hiddenManualFallback]));
-  } else {
-    hiddenManualFallback.forEach(hf => {
-      if (!repoHtmlFiles.includes(hf)) repoHtmlFiles.push(hf);
-    });
   }
 
   const systemExclude = new Set(["404.html"]);
@@ -303,6 +324,7 @@ window.fetchFflwDynamicPages = async function (extraHiddenFiles) {
 
   return { pages, source };
 };
+
 
 // ============================================================================
 // 1. KLICK-SYMBOLE (ZEIGEHÄNDE MIT KREISWELLEN) & STOPP-HÄNDE-SVG
