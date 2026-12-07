@@ -399,7 +399,16 @@
             currentSiteConfig.wartungSeiten = wartungSeiten;
             currentSiteConfig.versteckteSeiten = versteckteSeiten;
             currentSiteConfig.maskierteSeiten = maskierteSeiten;
-            try { sessionStorage.removeItem("fflw_site_status_cache_v3"); } catch (e) {}
+            try {
+              sessionStorage.setItem("fflw_site_status_cache_v3", JSON.stringify({
+                wartungSeiten: wartungSeiten,
+                versteckteSeiten: versteckteSeiten,
+                maskierteSeiten: maskierteSeiten,
+                flaggenStil: cfg.flaggenStil || "A",
+                zugangscode: cfg.zugangscode || "11"
+              }));
+              if (typeof window.syncGlobalSiteStatus === "function") { window.syncGlobalSiteStatus("seiten-steuerung.html"); }
+            } catch (e) {}
             msgEl.style.color = "#86efac";
             msgEl.textContent = `✓ Gespeichert! (${wartungSeiten.length} gesperrt, ${versteckteSeiten.length} versteckt, ${maskierteSeiten.length} getarnt)`;
             return { ok: true };
