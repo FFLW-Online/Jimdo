@@ -223,7 +223,6 @@ window.fetchFflwDynamicPages = async function (extraHiddenFiles) {
     "konten-admin.html",
     "personen-akten.html",
     "seiten-steuerung.html",
-    "passbild-upload.html",
     "seiten-hits.html",
     "system-admin.html"
   ];

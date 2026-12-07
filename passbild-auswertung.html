@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Passbild-Auswertung &amp; Fotopapier-Druck – FFLW</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .pa-card {
+      background: #ffffff;
+      color: #111111;
+      border: 2px solid #c5d7eb;
+      border-left: 6px solid #004080;
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin: 14px 0;
+      box-shadow: 0 3px 10px rgba(0, 64, 128, 0.08);
+    }
+    .pa-btn {
+      background: #004080;
+      color: #ffffff !important;
+      border: none;
+      padding: 9px 15px;
+      border-radius: 7px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.92rem;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .pa-btn:hover { filter: brightness(0.92); color: #ffffff !important; }
+    .pa-btn-green { background: #1e6b24; }
+    .pa-btn-amber { background: #b45309; }
+    .pa-btn-grey { background: #475569; }
+    .pa-select, .pa-input {
+      padding: 8px 11px;
+      border: 1px solid #8faadc;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      color: #111111;
+      background: #ffffff;
+      font-family: inherit;
+    }
+    .pa-list-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .pa-item-card {
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 8px;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .pa-item-card.is-selected {
+      border-color: #1e6b24;
+      background: #f0fdf4;
+    }
+    .pa-item-thumb {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      object-fit: cover;
+      border-radius: 6px;
+      background: #e2e8f0;
+    }
+    .pa-preview-box {
+      margin-top: 12px;
+      background: #f1f5f9;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 12px;
+      text-align: center;
+    }
+    .pa-preview-img {
+      max-width: 100%;
+      max-height: 520px;
+      border: 1px solid #94a3b8;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.14);
+      background: #ffffff;
+    }
+    @media print {
+      .site-header, .side-nav, .legal-footer, .no-print { display: none !important; }
+      .layout { display: block !important; }
+      main.content { padding: 0 !important; margin: 0 !important; }
+      .pa-card { border: none !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; }
+      .pa-preview-img { max-height: none !important; width: 100% !important; box-shadow: none !important; border: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <a href="index.html" aria-label="Zur Startseite">
+      <img src="assets/images/logo-mit-text.png" alt="Freundeskreis Flüchtlinge Leutenbach und Winnenden">
+    </a>
+  </header>
+
+  <div class="layout">
+    <nav class="side-nav" id="main-nav" aria-label="Hauptnavigation"></nav>
+
+    <main class="content">
+      <div class="no-print" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:8px;">
+        <h2 style="margin:0; color:#003366;">🖼️ Passbild-Auswertung &amp; Fotopapier-Bogen</h2>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <a href="passbild-upload.html" class="pa-btn pa-btn-grey" style="font-size:0.84rem;">+ Neues Passbild erfassen</a>
+          <a href="master.html?nomask=1" class="pa-btn" style="font-size:0.84rem;">← Master-Übersicht</a>
+        </div>
+      </div>
+
+      <section id="pa-login-box" class="pa-card no-print">
+        <h3 style="margin-top:0; color:#003366;">🔐 Team- / Supermaster-Zugang</h3>
+        <form id="pa-login-form" style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+          <input type="password" id="pa-code-input" class="pa-input" placeholder="Code eingeben …" style="max-width:240px;">
+          <button type="submit" class="pa-btn">Passbilder laden</button>
+        </form>
+        <div id="pa-login-msg" style="margin-top:8px; font-weight:700; color:#b91c1c;"></div>
+      </section>
+
+      <div id="pa-workspace" style="display:none;">
+        <section class="pa-card no-print" style="border-left-color:#1e6b24;">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+            <div>
+              <h3 style="margin:0; color:#1e6b24;">1. Fotopapier-Vorgabe &amp; Verschnitt-Optimierung</h3>
+              <p style="margin:4px 0 0 0; font-size:0.9rem; color:#334155;">
+                Wähle das Fotopapier-Format und welche Passbilder auf den Bogen kommen. Bei 2 Bildern auf 10×15 cm
+                werden die Passbilder automatisch passend nebeneinander angeordnet, damit möglichst wenig Verschnitt entsteht.
+              </p>
+            </div>
+            <button type="button" id="pa-refresh-btn" class="pa-btn pa-btn-grey" style="font-size:0.85rem;">↻ Neu laden</button>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:14px; align-items:flex-end; margin-top:14px;">
+            <div>
+              <label for="pa-format-select" style="display:block; font-weight:700; font-size:0.88rem; color:#003366; margin-bottom:4px;">Fotopapier-Format</label>
+              <select id="pa-format-select" class="pa-select">
+                <option value="10x15">10 × 15 cm Fotopapier</option>
+                <option value="13x18">13 × 18 cm Fotopapier</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="pa-label-mode" style="display:block; font-weight:700; font-size:0.88rem; color:#003366; margin-bottom:4px;">Namensbeschriftung</label>
+              <select id="pa-label-mode" class="pa-select">
+                <option value="bottom">Name unten am Rand (Schneidhilfe)</option>
+                <option value="none">Nur Passbild ohne Text</option>
+              </select>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+              <button type="button" id="pa-select-all-btn" class="pa-btn pa-btn-grey" style="padding:8px 12px; font-size:0.85rem;">Alle auswählen</button>
+              <button type="button" id="pa-select-two-btn" class="pa-btn pa-btn-amber" style="padding:8px 12px; font-size:0.85rem;">Nur 2 neueste (10×15 ideal)</button>
+            </div>
+          </div>
+
+          <div id="pa-waste-summary" style="margin-top:12px; padding:9px 12px; background:#f8fafc; border-radius:7px; font-size:0.88rem; color:#0f172a; border:1px solid #e2e8f0;"></div>
+        </section>
+
+        <section class="pa-card no-print">
+          <h3 style="margin-top:0; color:#003366;">2. Vorhandene Passbilder (<span id="pa-count-all">0</span> gesamt · <span id="pa-count-sel">0</span> ausgewählt)</h3>
+          <div id="pa-items-container" class="pa-list-grid"></div>
+        </section>
+
+        <section class="pa-card" style="border-left-color:#b45309;">
+          <div class="no-print" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+            <h3 style="margin:0; color:#92400e;">3. Druckbogen-Vorschau &amp; JPEG-Export</h3>
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+              <button type="button" id="pa-download-jpeg-btn" class="pa-btn pa-btn-green">💾 Als JPEG herunterladen</button>
+              <button type="button" id="pa-print-btn" class="pa-btn">🖨️ Direkt drucken</button>
+            </div>
+          </div>
+
+          <div class="pa-preview-box">
+            <img id="pa-preview-img" class="pa-preview-img" alt="Fotopapier-Vorschau">
+            <div id="pa-preview-caption" style="margin-top:8px; font-size:0.85rem; color:#475569;"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <footer class="legal-footer">
+    <a href="impressum.html">Impressum</a> | <a href="datenschutz.html">Datenschutz</a>
+  </footer>
+
+  <script src="nav-loader.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzjtI-x26-DtKdZLR0B4JprIYRdi53iG2l8TKhz6HkwPYRe70eoPOcCOixRUDxEC0k7/exec";
+      let allItems = [];
+      let selectedIds = new Set();
+      let activeCode = "";
+      let lastJpegDataUrl = "";
+
+      const loginBox = document.getElementById("pa-login-box");
+      const workspace = document.getElementById("pa-workspace");
+      const codeInput = document.getElementById("pa-code-input");
+      const loginMsg = document.getElementById("pa-login-msg");
+      const formatSelect = document.getElementById("pa-format-select");
+      const labelModeSelect = document.getElementById("pa-label-mode");
+      const itemsContainer = document.getElementById("pa-items-container");
+      const wasteSummary = document.getElementById("pa-waste-summary");
+      const previewImg = document.getElementById("pa-preview-img");
+      const previewCaption = document.getElementById("pa-preview-caption");
+
+      if (typeof window.fflwNeutralizeCodeInput === "function") {
+        window.fflwNeutralizeCodeInput(codeInput);
+      }
+
+      function computeOptimalLayout(count, formatKey) {
+        const baseW = formatKey === "13x18" ? 130 : 100;
+        const baseH = formatKey === "13x18" ? 180 : 150;
+        const marginMm = 3.0;
+        const gapMm = 2.0;
+
+        if (count <= 0) {
+          return { sheetWmm: baseH, sheetHmm: baseW, placements: [], wastePct: 100 };
+        }
+
+        const orientations = [
+          { w: Math.max(baseW, baseH), h: Math.min(baseW, baseH), label: "Querformat (" + Math.max(baseW, baseH)/10 + "×" + Math.min(baseW, baseH)/10 + " cm)" },
+          { w: Math.min(baseW, baseH), h: Math.max(baseW, baseH), label: "Hochformat (" + Math.min(baseW, baseH)/10 + "×" + Math.max(baseW, baseH)/10 + " cm)" }
+        ];
+
+        const aspect = 0.75;
+        let best = null;
+
+        for (const ori of orientations) {
+          const availW = ori.w - 2 * marginMm;
+          const availH = ori.h - 2 * marginMm;
+
+          for (let cols = 1; cols <= count + 2; cols++) {
+            const rows = Math.ceil(count / cols);
+            if (rows < 1) continue;
+
+            const cellW = (availW - (cols - 1) * gapMm) / cols;
+            const cellH = (availH - (rows - 1) * gapMm) / rows;
+            if (cellW <= 10 || cellH <= 10) continue;
+
+            let pw = cellW;
+            let ph = pw / aspect;
+            if (ph > cellH) {
+              ph = cellH;
+              pw = ph * aspect;
+            }
+
+            const totalPhotoArea = count * pw * ph;
+            const sheetArea = ori.w * ori.h;
+            const usedPct = Math.round((totalPhotoArea / sheetArea) * 100);
+            const wastePct = Math.max(0, 100 - usedPct);
+
+            if (!best || totalPhotoArea > best.score) {
+              const placements = [];
+              for (let idx = 0; idx < count; idx++) {
+                const r = Math.floor(idx / cols);
+                const c = idx % cols;
+                const xMm = marginMm + c * (cellW + gapMm) + (cellW - pw) / 2;
+                const yMm = marginMm + r * (cellH + gapMm) + (cellH - ph) / 2;
+                placements.push({ index: idx, xMm, yMm, wMm: pw, hMm: ph });
+              }
+              best = {
+                score: totalPhotoArea,
+                sheetWmm: ori.w,
+                sheetHmm: ori.h,
+                orientationLabel: ori.label,
+                cols,
+                rows,
+                placements,
+                usedPct,
+                wastePct
+              };
+            }
+          }
+        }
+
+        return best;
+      }
+
+      function renderSheetCanvas() {
+        const selectedItems = allItems.filter(it => selectedIds.has(it.id));
+        const formatKey = formatSelect.value;
+        const labelMode = labelModeSelect.value;
+        const layout = computeOptimalLayout(selectedItems.length, formatKey);
+
+        document.getElementById("pa-count-all").textContent = allItems.length;
+        document.getElementById("pa-count-sel").textContent = selectedItems.length;
+
+        if (!selectedItems.length || !layout || !layout.placements.length) {
+          wasteSummary.textContent = "Bitte mindestens ein Passbild auswählen, um den Fotopapier-Bogen zu erzeugen.";
+          previewImg.removeAttribute("src");
+          previewCaption.textContent = "";
+          lastJpegDataUrl = "";
+          return;
+        }
+
+        const pxPerMm = 11.811;
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(layout.sheetWmm * pxPerMm);
+        canvas.height = Math.round(layout.sheetHmm * pxPerMm);
+        const ctx = canvas.getContext("2d");
+
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        const drawNext = (i) => {
+          if (i >= layout.placements.length) {
+            lastJpegDataUrl = canvas.toDataURL("image/jpeg", 0.9);
+            previewImg.src = lastJpegDataUrl;
+            const approxKb = Math.round(((lastJpegDataUrl.split(",")[1] || "").length * 3) / 4 / 1024);
+            wasteSummary.innerHTML =
+              `<strong>Format ${formatKey.replace("x", " × ")} cm</strong> · ${layout.orientationLabel} · ` +
+              `Raster: <strong>${layout.cols} × ${layout.rows}</strong> · ` +
+              `Papiernutzung: <strong>ca. ${layout.usedPct}%</strong> (Verschnitt ca. <strong>${layout.wastePct}%</strong>)`;
+            previewCaption.textContent =
+              `Druckfertiges JPEG (${canvas.width} × ${canvas.height} px, ca. ${approxKb} KB) · ` +
+              `Ausgewählte Passbilder: ${selectedItems.map(x => x.name).join(", ")}`;
+            return;
+          }
+
+          const pl = layout.placements[i];
+          const item = selectedItems[i];
+          const x = Math.round(pl.xMm * pxPerMm);
+          const y = Math.round(pl.yMm * pxPerMm);
+          const w = Math.round(pl.wMm * pxPerMm);
+          const h = Math.round(pl.hMm * pxPerMm);
+
+          ctx.strokeStyle = "#cbd5e1";
+          ctx.lineWidth = 2;
+          ctx.strokeRect(x, y, w, h);
+
+          const img = new Image();
+          img.onload = () => {
+            ctx.drawImage(img, x, y, w, h);
+            if (labelMode === "bottom") {
+              const barH = Math.max(24, Math.round(h * 0.1));
+              ctx.fillStyle = "rgba(255, 255, 255, 0.88)";
+              ctx.fillRect(x, y + h - barH, w, barH);
+              ctx.fillStyle = "#0f172a";
+              ctx.font = `bold ${Math.max(14, Math.round(barH * 0.58))}px Arial, sans-serif`;
+              ctx.textAlign = "center";
+              ctx.textBaseline = "middle";
+              ctx.fillText(item.name || "Passbild", x + w / 2, y + h - barH / 2, w - 10);
+            }
+            drawNext(i + 1);
+          };
+          img.onerror = () => {
+            ctx.fillStyle = "#f1f5f9";
+            ctx.fillRect(x + 2, y + 2, w - 4, h - 4);
+            ctx.fillStyle = "#334155";
+            ctx.font = "bold 18px Arial, sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText(item.name || "Bild", x + w / 2, y + h / 2);
+            drawNext(i + 1);
+          };
+          img.src = item.photoDataUrl || item.bildUrl || "";
+        };
+
+        drawNext(0);
+      }
+
+      function renderItemsList() {
+        if (!allItems.length) {
+          itemsContainer.innerHTML = '<p style="color:#475569;">Noch keine Passbilder hochgeladen.</p>';
+          renderSheetCanvas();
+          return;
+        }
+
+        itemsContainer.innerHTML = allItems.map(it => {
+          const checked = selectedIds.has(it.id);
+          const src = it.photoDataUrl || it.bildUrl || "";
+          return `
+            <label class="pa-item-card ${checked ? "is-selected" : ""}">
+              <div style="display:flex; align-items:center; gap:6px;">
+                <input type="checkbox" class="pa-chk" data-id="${it.id}" ${checked ? "checked" : ""}>
+                <strong style="font-size:0.9rem; color:#0f172a; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${it.name || "Ohne Name"}</strong>
+              </div>
+              ${src ? `<img src="${src}" alt="${it.name || ""}" class="pa-item-thumb">` : `<div class="pa-item-thumb"></div>`}
+              <div style="font-size:0.78rem; color:#475569;">
+                📱 ${it.whatsapp || "–"}<br>
+                ✓ Gestattung erteilt
+              </div>
+            </label>
+          `;
+        }).join("");
+
+        itemsContainer.querySelectorAll(".pa-chk").forEach(chk => {
+          chk.addEventListener("change", () => {
+            const id = chk.dataset.id;
+            if (chk.checked) selectedIds.add(id);
+            else selectedIds.delete(id);
+            renderItemsList();
+          });
+        });
+
+        renderSheetCanvas();
+      }
+
+      async function loadPassbilder(codeRaw, forceRefresh = false) {
+        const code = String(codeRaw || "").trim();
+        if (!code) {
+          loginMsg.textContent = "Bitte Team- oder Supermaster-Code eingeben.";
+          return;
+        }
+        loginMsg.style.color = "#004080";
+        loginMsg.textContent = "Lade Passbilder …";
+
+        try {
+          const url = `${WEB_APP_URL}?action=getPassbilder&code=${encodeURIComponent(code)}${forceRefresh ? "&refresh=1" : ""}&t=${Date.now()}`;
+          const resp = await fetch(url, { method: "GET", redirect: "follow" });
+          const data = await resp.json();
+          if (!data || !data.ok) {
+            loginMsg.style.color = "#b91c1c";
+            loginMsg.textContent = (data && data.error) ? data.error : "Zugriff nicht möglich.";
+            return;
+          }
+
+          activeCode = code;
+          try { sessionStorage.setItem("fflw_master_session_code", code); } catch (e) {}
+          allItems = Array.isArray(data.items) ? data.items : [];
+          selectedIds = new Set(allItems.map(x => x.id));
+          loginMsg.textContent = "";
+          loginBox.style.display = "none";
+          workspace.style.display = "block";
+          renderItemsList();
+        } catch (err) {
+          loginMsg.style.color = "#b91c1c";
+          loginMsg.textContent = "Fehler beim Laden der Passbilder.";
+        }
+      }
+
+      document.getElementById("pa-login-form").addEventListener("submit", e => {
+        e.preventDefault();
+        loadPassbilder(codeInput.value, false);
+      });
+
+      document.getElementById("pa-refresh-btn").addEventListener("click", () => {
+        loadPassbilder(activeCode, true);
+      });
+
+      formatSelect.addEventListener("change", renderSheetCanvas);
+      labelModeSelect.addEventListener("change", renderSheetCanvas);
+
+      document.getElementById("pa-select-all-btn").addEventListener("click", () => {
+        selectedIds = new Set(allItems.map(x => x.id));
+        renderItemsList();
+      });
+
+      document.getElementById("pa-select-two-btn").addEventListener("click", () => {
+        selectedIds = new Set(allItems.slice(0, 2).map(x => x.id));
+        formatSelect.value = "10x15";
+        renderItemsList();
+      });
+
+      document.getElementById("pa-download-jpeg-btn").addEventListener("click", () => {
+        if (!lastJpegDataUrl) return;
+        const a = document.createElement("a");
+        const stamp = new Date().toISOString().slice(0, 10);
+        a.href = lastJpegDataUrl;
+        a.download = `FFLW-Passbilder-${formatSelect.value}-${stamp}.jpg`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      });
+
+      document.getElementById("pa-print-btn").addEventListener("click", () => {
+        window.print();
+      });
+
+      const autoCode = (window.FFLW_SupermasterDevice && window.FFLW_SupermasterDevice.getCode())
+        || sessionStorage.getItem("fflw_master_session_code")
+        || "";
+      if (autoCode) {
+        loadPassbilder(autoCode, false);
+      }
+    });
+  </script>
+</body>
+</html>

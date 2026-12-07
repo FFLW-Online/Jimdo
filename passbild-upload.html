@@ -393,6 +393,10 @@
         updateEstimate();
       }
 
+      stage.addEventListener("pointerdown", e => { try { stage.setPointerCapture(e.pointerId); } catch(err){} onPointerDown(e.clientX, e.clientY); });
+      stage.addEventListener("pointermove", e => { if (isDragging) onPointerMove(e.clientX, e.clientY); });
+      stage.addEventListener("pointerup", e => { try { stage.releasePointerCapture(e.pointerId); } catch(err){} onPointerUp(); });
+      stage.addEventListener("pointercancel", onPointerUp);
       stage.addEventListener("mousedown", e => onPointerDown(e.clientX, e.clientY));
       window.addEventListener("mousemove", e => onPointerMove(e.clientX, e.clientY));
       window.addEventListener("mouseup", onPointerUp);
