@@ -6,6 +6,18 @@
   <title>Fensterbild hochladen – Begrüßungshäusle – FFLW</title>
   <link rel="stylesheet" href="style.css">
   <style>
+    html, body {
+      max-width: 100%;
+      overflow-x: clip;
+      box-sizing: border-box;
+    }
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+    .layout, .content, .pb-card, .pb-crop-area, .pb-controls, .pb-grid-2 {
+      min-width: 0;
+      max-width: 100%;
+    }
     .pb-card {
       background: #ffffff;
       color: #111111;
@@ -15,10 +27,11 @@
       padding: 16px 18px;
       margin: 14px 0;
       box-shadow: 0 3px 10px rgba(0, 64, 128, 0.08);
+      overflow-wrap: anywhere;
     }
     .pb-grid-2 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 14px;
     }
     .pb-label {
@@ -27,9 +40,11 @@
       font-size: 0.96rem;
       color: #003366;
       margin-bottom: 6px;
+      overflow-wrap: anywhere;
     }
     .pb-input {
       width: 100%;
+      max-width: 100%;
       min-height: 44px;
       padding: 10px 12px;
       border: 1.5px solid #8faadc;
@@ -37,7 +52,6 @@
       font-size: 16px;
       color: #111111;
       background: #ffffff;
-      box-sizing: border-box;
       font-family: inherit;
     }
     .pb-file-row {
@@ -45,11 +59,14 @@
       flex-wrap: wrap;
       gap: 10px;
       margin-top: 8px;
+      max-width: 100%;
     }
     .pb-file-btn {
-      flex: 1 1 180px;
+      flex: 1 1 140px;
+      max-width: 100%;
+      min-width: 0;
       min-height: 46px;
-      padding: 10px 14px;
+      padding: 10px 12px;
       border-radius: 8px;
       border: 1.5px solid #004080;
       background: #eff6ff;
@@ -61,7 +78,8 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      box-sizing: border-box;
+      overflow-wrap: anywhere;
+      text-align: center;
     }
     .pb-file-btn:active {
       background: #dbeafe;
@@ -69,15 +87,22 @@
     .pb-crop-area {
       display: flex;
       flex-wrap: wrap;
-      gap: 20px;
+      gap: 14px;
       align-items: flex-start;
       justify-content: center;
       margin-top: 14px;
     }
+    .pb-stage-row {
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      gap: 8px;
+      max-width: 100%;
+    }
     .pb-stage {
       position: relative;
-      width: 270px;
-      height: 360px;
+      width: 260px;
+      height: 346.67px;
       max-width: 100%;
       background: #e2e8f0;
       border: 3px solid #004080;
@@ -87,13 +112,32 @@
       cursor: grab;
       user-select: none;
       -webkit-user-select: none;
-      flex-shrink: 0;
+      flex-shrink: 1;
     }
     .pb-stage:active { cursor: grabbing; }
     .pb-stage-canvas {
       width: 100%;
       height: 100%;
       display: block;
+    }
+    .pb-scroll-lane {
+      display: none;
+      width: 44px;
+      min-width: 44px;
+      flex-shrink: 0;
+      background: #f1f5f9;
+      border: 1.5px dashed #64748b;
+      border-radius: 10px;
+      color: #334155;
+      font-size: 0.78rem;
+      font-weight: 700;
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 4px;
+      user-select: none;
+      -webkit-user-select: none;
     }
     .pb-guide-oval {
       position: absolute;
@@ -108,52 +152,62 @@
       box-shadow: 0 0 0 999px rgba(15, 23, 42, 0.25);
     }
     .pb-controls {
-      flex: 1 1 250px;
-      min-width: 220px;
+      flex: 1 1 210px;
+      min-width: 0;
+      max-width: 100%;
       width: 100%;
     }
     .pb-slider-row {
       margin-bottom: 14px;
+      max-width: 100%;
     }
     .pb-slider-top {
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
       margin-bottom: 6px;
+      max-width: 100%;
     }
     .pb-fine-btns {
-      display: inline-flex;
+      display: flex;
       flex-wrap: wrap;
       gap: 6px;
+      max-width: 100%;
     }
     .pb-step-btn {
-      min-width: 40px;
       min-height: 40px;
-      padding: 0 9px;
+      max-width: 100%;
+      padding: 6px 10px;
       border: 1px solid #94a3b8;
       background: #f8fafc;
       color: #0f172a;
       border-radius: 7px;
       font-weight: 700;
-      font-size: 0.95rem;
+      font-size: 0.9rem;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      overflow-wrap: anywhere;
+      text-align: center;
     }
     .pb-step-btn:active {
       background: #e2e8f0;
     }
     .pb-slider {
       width: 100%;
+      max-width: 100%;
       height: 28px;
       accent-color: #004080;
       cursor: pointer;
     }
-    /* Schieberegler auf dem Handy komplett ausblenden, auf Desktop sichtbar */
     .pb-desktop-only {
       display: block;
+    }
+    .pb-readout-val {
+      display: inline;
     }
     .pb-mobile-hint {
       display: none;
@@ -165,13 +219,19 @@
       font-size: 0.9rem;
       color: #1e3a8a;
       line-height: 1.45;
+      overflow-wrap: anywhere;
     }
     @media (hover: none) and (pointer: coarse), (max-width: 768px) {
-      .pb-desktop-only {
+      .pb-desktop-only,
+      .pb-readout-val,
+      .pb-size-box {
         display: none !important;
       }
       .pb-mobile-hint {
         display: block;
+      }
+      .pb-scroll-lane {
+        display: flex;
       }
     }
     .pb-btn {
@@ -179,7 +239,9 @@
       color: #ffffff !important;
       border: none;
       min-height: 44px;
-      padding: 11px 16px;
+      max-width: 100%;
+      min-width: 0;
+      padding: 11px 14px;
       border-radius: 8px;
       font-weight: 700;
       cursor: pointer;
@@ -189,11 +251,19 @@
       align-items: center;
       justify-content: center;
       gap: 7px;
-      box-sizing: border-box;
+      overflow-wrap: anywhere;
+      text-align: center;
     }
     .pb-btn:hover { filter: brightness(0.92); color: #ffffff !important; }
     .pb-btn-green { background: #1e6b24; }
     .pb-btn-grey { background: #475569; }
+    .pb-action-stack {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+      max-width: 100%;
+    }
     .pb-submit-btn {
       width: 100%;
       min-height: 50px;
@@ -207,6 +277,8 @@
       margin-top: 14px;
       font-size: 0.92rem;
       line-height: 1.5;
+      overflow-wrap: anywhere;
+      max-width: 100%;
     }
     .pb-status {
       margin-top: 12px;
@@ -215,15 +287,21 @@
       padding: 10px 12px;
       border-radius: 8px;
       display: none;
+      overflow-wrap: anywhere;
+      max-width: 100%;
     }
     @media (max-width: 600px) {
       .pb-card {
-        padding: 14px;
+        padding: 12px;
         border-radius: 10px;
       }
       .pb-stage {
-        width: 252px;
-        height: 336px;
+        width: 204px;
+        height: 272px;
+      }
+      .pb-scroll-lane {
+        width: 40px;
+        min-width: 40px;
       }
     }
   </style>
@@ -239,17 +317,17 @@
     <nav class="side-nav" id="main-nav" aria-label="Hauptnavigation"></nav>
 
     <main class="content">
-      <section id="pa-leintuch-banner" style="background:#ffffff; color:#111111; border:2px solid #c5d7eb; border-left:6px solid #004080; border-radius:12px; padding:14px 16px; margin:0 0 14px 0; box-shadow:0 3px 10px rgba(0,64,128,0.08); text-align:center;">
+      <section id="pa-leintuch-banner" style="background:#ffffff; color:#111111; border:2px solid #c5d7eb; border-left:6px solid #004080; border-radius:12px; padding:14px 16px; margin:0 0 14px 0; box-shadow:0 3px 10px rgba(0,64,128,0.08); text-align:center; max-width:100%;">
         <img src="assets/images/fw-namen-leintuch-haus-leer.jpg" alt="Namenskärtle-Leintuch-Haus mit freien Fenstern" style="max-width:340px; width:100%; height:auto; border-radius:8px; border:1px solid #cbd5e1; display:inline-block;">
-        <p style="margin:10px auto 0 auto; max-width:540px; font-size:0.96rem; font-weight:700; color:#003366; line-height:1.45;">
+        <p style="margin:10px auto 0 auto; max-width:540px; font-size:0.96rem; font-weight:700; color:#003366; line-height:1.45; overflow-wrap:anywhere;">
           Unser Namenskärtle-Leintuch-Haus hat noch viele freie Fenster – bitte fülle es gerne mit deinem Bild und deinem Namen auf!
         </p>
       </section>
 
       <section class="pb-card">
-        <h2 style="margin-top:0; color:#003366; font-size:1.3rem;">🪪 Passbild hochladen – Begrüßungshaus</h2>
+        <h2 style="margin-top:0; color:#003366; font-size:1.3rem;">Fensterbild hochladen – Begrüßungshäusle</h2>
         <p style="margin-bottom:0; line-height:1.5;">
-          Hier kannst du ein Bild von dir aufnehmen oder aus der Galerie wählen, zuschneiden, drehen,  zommem und an uns abschicken. 
+          Hier kannst du ein Bild von dir aufnehmen oder aus der Galerie wählen, zuschneiden, drehen, zoomen und an uns abschicken.
           Dein Bild wird automatisch auf eine kompakte Größe verkleinert.
         </p>
       </section>
@@ -257,38 +335,43 @@
       <section class="pb-card" style="border-left-color:#1e6b24;">
         <h3 style="margin-top:0; color:#1e6b24; font-size:1.1rem;">1. Bild auswählen &amp; Ausschnitt festlegen</h3>
 
-        <label class="pb-label">Foto aufnehmen oder aus Galerie wählen</label>
+        <span class="pb-label">Foto aufnehmen oder aus Galerie wählen</span>
         <div class="pb-file-row">
-          <button type="button" id="pb-pick-camera" class="pb-file-btn">📷 Kamera öffnen</button>
-          <button type="button" id="pb-pick-gallery" class="pb-file-btn">🖼️ Aus Galerie wählen</button>
+          <button type="button" id="pb-pick-camera" class="pb-file-btn">Kamera öffnen</button>
+          <button type="button" id="pb-pick-gallery" class="pb-file-btn">Aus Galerie wählen</button>
         </div>
         <input type="file" id="pb-camera-input" accept="image/*" capture="user" style="display:none;">
         <input type="file" id="pb-gallery-input" accept="image/*" style="display:none;">
-        <div id="pb-selected-file-label" style="margin-top:8px; font-size:0.86rem; color:#475569;">Noch kein Bild gewählt.</div>
+        <div id="pb-selected-file-label" style="margin-top:8px; font-size:0.86rem; color:#475569; overflow-wrap:anywhere;">Noch kein Bild gewählt.</div>
 
-        <div id="pb-editor-wrap" style="display:none; margin-top:14px;">
+        <div id="pb-editor-wrap" style="display:none; margin-top:14px; max-width:100%;">
           <div class="pb-crop-area">
-            <div>
-              <div class="pb-stage" id="pb-stage" title="Mit 1 Finger schieben, mit 2 Fingern zoomen und drehen">
-                <canvas id="pb-stage-canvas" width="270" height="360" class="pb-stage-canvas"></canvas>
-                <div class="pb-guide-oval" aria-hidden="true"></div>
+            <div style="max-width:100%;">
+              <div class="pb-stage-row">
+                <div class="pb-stage" id="pb-stage" title="Mit einem Finger schieben, mit zwei Fingern zoomen und drehen">
+                  <canvas id="pb-stage-canvas" width="260" height="347" class="pb-stage-canvas"></canvas>
+                  <div class="pb-guide-oval" aria-hidden="true"></div>
+                </div>
+                <div id="pb-scroll-lane" class="pb-scroll-lane" aria-hidden="true">Hier zum Scrollen ziehen</div>
               </div>
-              <small style="display:block; margin-top:6px; color:#475569; text-align:center;">
-                1 Finger: verschieben · 2 Finger: zoomen &amp; drehen · 3:4
+              <small style="display:block; margin-top:6px; color:#475569; text-align:center; overflow-wrap:anywhere;">
+                Ein Finger: schieben · Zwei Finger: zoomen und drehen · Format 3:4
               </small>
             </div>
 
             <div class="pb-controls">
               <div class="pb-mobile-hint">
-                <strong>Handy-Bedienung:</strong> 1 Finger zum Verschieben, 2 Finger zum Auf-/Zuziehen (Zoom) und Drehen – darunter helfen die Knöpfe für 90°-Drehungen und Feinschliff.
+                Mit einem Finger verschieben, mit zwei Fingern zoomen und drehen. Rechts neben dem Bild oder über den Knopf unten kannst du sicher weiter nach unten scrollen.
               </div>
 
               <div class="pb-slider-row">
                 <div class="pb-slider-top">
-                  <label class="pb-label" for="pb-zoom-range" style="margin:0;">Zoom: <span id="pb-zoom-val">100%</span></label>
+                  <label class="pb-label" for="pb-zoom-range" style="margin:0;">
+                    Zoom<span class="pb-readout-val">: <span id="pb-zoom-val">100%</span></span>
+                  </label>
                   <div class="pb-fine-btns">
-                    <button type="button" id="pb-zoom-minus" class="pb-step-btn" aria-label="Kleiner zoomen">−</button>
-                    <button type="button" id="pb-zoom-plus" class="pb-step-btn" aria-label="Größer zoomen">+</button>
+                    <button type="button" id="pb-zoom-minus" class="pb-step-btn">Kleiner</button>
+                    <button type="button" id="pb-zoom-plus" class="pb-step-btn">Größer</button>
                   </div>
                 </div>
                 <div class="pb-desktop-only">
@@ -298,12 +381,14 @@
 
               <div class="pb-slider-row">
                 <div class="pb-slider-top">
-                  <label class="pb-label" for="pb-rotate-range" style="margin:0;">Drehung: <span id="pb-rotate-val">0°</span></label>
+                  <label class="pb-label" for="pb-rotate-range" style="margin:0;">
+                    Drehung<span class="pb-readout-val">: <span id="pb-rotate-val">0°</span></span>
+                  </label>
                   <div class="pb-fine-btns">
-                    <button type="button" id="pb-rot-minus5" class="pb-step-btn" title="5° gegen den Uhrzeigersinn">↺ 5°</button>
-                    <button type="button" id="pb-rot-plus5" class="pb-step-btn" title="5° im Uhrzeigersinn">↻ 5°</button>
-                    <button type="button" id="pb-rot-90-left" class="pb-step-btn" title="90° nach links drehen">90° ↺</button>
-                    <button type="button" id="pb-rot-90-right" class="pb-step-btn" title="90° nach rechts drehen">90° ↻</button>
+                    <button type="button" id="pb-rot-minus5" class="pb-step-btn">Links drehen</button>
+                    <button type="button" id="pb-rot-plus5" class="pb-step-btn">Rechts drehen</button>
+                    <button type="button" id="pb-rot-90-left" class="pb-step-btn">90 Grad links</button>
+                    <button type="button" id="pb-rot-90-right" class="pb-step-btn">90 Grad rechts</button>
                   </div>
                 </div>
                 <div class="pb-desktop-only">
@@ -311,11 +396,12 @@
                 </div>
               </div>
 
-              <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;">
-                <button type="button" id="pb-reset-btn" class="pb-btn pb-btn-grey">↺ Ausschnitt zurücksetzen</button>
+              <div class="pb-action-stack">
+                <button type="button" id="pb-reset-btn" class="pb-btn pb-btn-grey">Ausschnitt zurücksetzen</button>
+                <button type="button" id="pb-scroll-down-btn" class="pb-btn">Weiter nach unten scrollen</button>
               </div>
 
-              <div style="margin-top:12px; padding:10px 12px; background:#f1f5f9; border-radius:8px; font-size:0.88rem; color:#334155;">
+              <div class="pb-size-box" style="margin-top:12px; padding:10px 12px; background:#f1f5f9; border-radius:8px; font-size:0.88rem; color:#334155;">
                 <strong>Passbild-Größe:</strong> 300 × 400 px (3:4) · <span id="pb-size-info">wird beim Absenden komprimiert</span>
               </div>
             </div>
@@ -323,7 +409,7 @@
         </div>
       </section>
 
-      <section class="pb-card">
+      <section id="pb-form-section" class="pb-card">
         <h3 style="margin-top:0; color:#003366; font-size:1.1rem;">2. Name, WhatsApp-Nummer &amp; Gestattung</h3>
         <form id="pb-form" novalidate>
           <div class="pb-grid-2">
@@ -332,26 +418,26 @@
               <input type="text" id="pb-name" class="pb-input" autocomplete="name" placeholder="Vor- und Nachname" required>
             </div>
             <div>
-              <label class="pb-label" for="pb-whatsapp">WhatsApp-Nummer (für Rückfragen) *</label>
-              <input type="tel" id="pb-whatsapp" class="pb-input" inputmode="tel" autocomplete="tel" placeholder="z. B. +49 170 1234567" required>
+              <label class="pb-label" for="pb-whatsapp">WhatsApp-Nummer für Rückfragen (optional)</label>
+              <input type="tel" id="pb-whatsapp" class="pb-input" inputmode="tel" autocomplete="tel" placeholder="z. B. +49 170 1234567">
             </div>
           </div>
 
           <div class="pb-consent-box">
-            <label style="display:flex; gap:12px; align-items:flex-start; cursor:pointer; margin:0;">
+            <label style="display:flex; gap:12px; align-items:flex-start; cursor:pointer; margin:0; max-width:100%;">
               <input type="checkbox" id="pb-gestattung" required style="width:22px; height:22px; margin-top:2px; flex-shrink:0;">
-              <span>
+              <span style="min-width:0; overflow-wrap:anywhere;">
                 <strong>Gestattung / Einwilligung:</strong> Mit dem Abschicken erkläre ich mich damit einverstanden,
-                dass mein hochgeladenes Passbild für das Begrüßungshaus / Namenskärtchen-Leintuch des Freundeskreises
+                dass mein hochgeladenes Bild für das Begrüßungshäusle / Namenskärtchen-Leintuch des Freundeskreises
                 Flüchtlinge Leutenbach und Winnenden (FFLW) ausgedruckt, über meinem Namenskärtchen angebracht und
-                für diese Begrüßungsaktion verwendet wird. Für eventuelle Rückfragen darf ich über die angegebene
+                für diese Begrüßungsaktion verwendet wird. Für eventuelle Rückfragen darf ich über eine angegebene
                 WhatsApp-Nummer kontaktiert werden.
               </span>
             </label>
           </div>
 
-          <div style="margin-top:16px;">
-            <button type="submit" id="pb-submit-btn" class="pb-btn pb-btn-green pb-submit-btn">📤 Passbild absenden</button>
+          <div style="margin-top:16px; max-width:100%;">
+            <button type="submit" id="pb-submit-btn" class="pb-btn pb-btn-green pb-submit-btn">Fensterbild absenden</button>
           </div>
           <div id="pb-status" class="pb-status" role="status" aria-live="polite"></div>
         </form>
@@ -391,6 +477,8 @@
       const rotateVal = document.getElementById("pb-rotate-val");
       const sizeInfo = document.getElementById("pb-size-info");
       const resetBtn = document.getElementById("pb-reset-btn");
+      const scrollDownBtn = document.getElementById("pb-scroll-down-btn");
+      const formSection = document.getElementById("pb-form-section");
 
       const form = document.getElementById("pb-form");
       const nameInput = document.getElementById("pb-name");
@@ -405,7 +493,6 @@
       let zoomPct = 100;
       let rotateDeg = 0;
 
-      // 1-Finger-Drag + 2-Finger-Pinch-Zoom & 2-Finger-Drehen
       let isDragging = false;
       let dragStartX = 0;
       let dragStartY = 0;
@@ -502,15 +589,15 @@
 
       function updateEstimate() {
         const exp = exportPassbildData(300, 400, 0.82);
-        if (exp) {
-          sizeInfo.textContent = `ca. ${exp.approxKb} KB (kompakte Passbild-Datei)`;
+        if (exp && sizeInfo) {
+          sizeInfo.textContent = "ca. " + exp.approxKb + " KB (kompakte Passbild-Datei)";
         }
       }
 
       function setZoom(val) {
         zoomPct = Math.max(65, Math.min(280, Math.round(val)));
         if (zoomRange) zoomRange.value = String(zoomPct);
-        zoomVal.textContent = zoomPct + "%";
+        if (zoomVal) zoomVal.textContent = zoomPct + "%";
         drawCropPreview();
         updateEstimate();
       }
@@ -522,7 +609,7 @@
         }
         rotateDeg = nextDeg;
         if (rotateRange) rotateRange.value = String(rotateDeg);
-        rotateVal.textContent = rotateDeg + "°";
+        if (rotateVal) rotateVal.textContent = rotateDeg + "°";
         drawCropPreview();
         updateEstimate();
       }
@@ -574,6 +661,12 @@
         setZoom(100);
         setRotate(0);
       });
+
+      if (scrollDownBtn && formSection) {
+        scrollDownBtn.addEventListener("click", function () {
+          formSection.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      }
 
       function getTouchDistance(t1, t2) {
         return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
@@ -642,7 +735,6 @@
         }
       }, { passive: true });
 
-      // Maus-Unterstützung für Desktop-Tests
       let mouseDown = false;
       stage.addEventListener("mousedown", function (e) {
         if (!loadedImg) return;
@@ -678,11 +770,6 @@
           nameInput.focus();
           return;
         }
-        if (!waVal) {
-          showStatus("err", "Bitte eine WhatsApp-Nummer für Rückfragen angeben.");
-          waInput.focus();
-          return;
-        }
         if (!gestVal) {
           showStatus("err", "Bitte die Einwilligung / Gestattung ankreuzen.");
           gestattungInput.focus();
@@ -699,7 +786,7 @@
           return;
         }
 
-        showStatus("info", "Lade Passbild auf Google Drive hoch …");
+        showStatus("info", "Lade Fensterbild auf Google Drive hoch …");
         submitBtn.disabled = true;
 
         try {
@@ -724,7 +811,7 @@
             selectedFileLabel.textContent = "Noch kein Bild gewählt.";
             loadedImg = null;
             editorWrap.style.display = "none";
-            showStatus("ok", "✓ Danke! Dein Passbild wurde gespeichert und steht für das Begrüßungshaus bereit.");
+            showStatus("ok", "✓ Danke! Dein Fensterbild wurde gespeichert und steht für das Begrüßungshäusle bereit.");
           } else {
             showStatus("err", (res && res.error) ? res.error : "Speichern fehlgeschlagen.");
           }
