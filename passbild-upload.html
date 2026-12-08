@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Passbild hochladen – Begrüßungshaus – FFLW</title>
   <link rel="stylesheet" href="style.css">
   <style>
@@ -11,9 +11,9 @@
       color: #111111;
       border: 2px solid #c5d7eb;
       border-left: 6px solid #004080;
-      border-radius: 10px;
-      padding: 18px 20px;
-      margin: 16px 0;
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin: 14px 0;
       box-shadow: 0 3px 10px rgba(0, 64, 128, 0.08);
     }
     .pb-grid-2 {
@@ -24,39 +24,69 @@
     .pb-label {
       display: block;
       font-weight: 700;
-      font-size: 0.92rem;
+      font-size: 0.96rem;
       color: #003366;
-      margin-bottom: 5px;
+      margin-bottom: 6px;
     }
     .pb-input {
       width: 100%;
-      padding: 9px 11px;
-      border: 1px solid #8faadc;
-      border-radius: 6px;
-      font-size: 15px;
+      min-height: 44px;
+      padding: 10px 12px;
+      border: 1.5px solid #8faadc;
+      border-radius: 8px;
+      font-size: 16px;
       color: #111111;
       background: #ffffff;
       box-sizing: border-box;
       font-family: inherit;
+    }
+    .pb-file-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .pb-file-btn {
+      flex: 1 1 180px;
+      min-height: 46px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1.5px solid #004080;
+      background: #eff6ff;
+      color: #003366;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-sizing: border-box;
+    }
+    .pb-file-btn:active {
+      background: #dbeafe;
     }
     .pb-crop-area {
       display: flex;
       flex-wrap: wrap;
       gap: 20px;
       align-items: flex-start;
-      margin-top: 12px;
+      justify-content: center;
+      margin-top: 14px;
     }
     .pb-stage {
       position: relative;
-      width: 240px;
-      height: 320px;
+      width: 260px;
+      height: 346.67px;
+      max-width: 100%;
       background: #e2e8f0;
       border: 3px solid #004080;
-      border-radius: 8px;
+      border-radius: 10px;
       overflow: hidden;
       touch-action: none;
       cursor: grab;
       user-select: none;
+      -webkit-user-select: none;
       flex-shrink: 0;
     }
     .pb-stage:active { cursor: grabbing; }
@@ -72,20 +102,50 @@
       width: 66%;
       height: 76%;
       transform: translate(-50%, -50%);
-      border: 2px dashed rgba(255, 255, 255, 0.85);
+      border: 2px dashed rgba(255, 255, 255, 0.9);
       border-radius: 50%;
       pointer-events: none;
-      box-shadow: 0 0 0 999px rgba(15, 23, 42, 0.22);
+      box-shadow: 0 0 0 999px rgba(15, 23, 42, 0.25);
     }
     .pb-controls {
-      flex: 1;
-      min-width: 240px;
+      flex: 1 1 250px;
+      min-width: 220px;
+      width: 100%;
     }
     .pb-slider-row {
-      margin-bottom: 12px;
+      margin-bottom: 14px;
+    }
+    .pb-slider-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .pb-fine-btns {
+      display: inline-flex;
+      gap: 6px;
+    }
+    .pb-step-btn {
+      min-width: 38px;
+      min-height: 38px;
+      border: 1px solid #94a3b8;
+      background: #f8fafc;
+      color: #0f172a;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .pb-step-btn:active {
+      background: #e2e8f0;
     }
     .pb-slider {
       width: 100%;
+      height: 28px;
       accent-color: #004080;
       cursor: pointer;
     }
@@ -93,31 +153,53 @@
       background: #004080;
       color: #ffffff !important;
       border: none;
-      padding: 10px 16px;
-      border-radius: 7px;
+      min-height: 44px;
+      padding: 11px 16px;
+      border-radius: 8px;
       font-weight: 700;
       cursor: pointer;
-      font-size: 0.94rem;
+      font-size: 0.96rem;
       text-decoration: none;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 7px;
+      box-sizing: border-box;
     }
     .pb-btn:hover { filter: brightness(0.92); color: #ffffff !important; }
     .pb-btn-green { background: #1e6b24; }
     .pb-btn-grey { background: #475569; }
+    .pb-submit-btn {
+      width: 100%;
+      min-height: 50px;
+      font-size: 1.02rem;
+    }
     .pb-consent-box {
       background: #f8fbff;
       border: 1.5px solid #93c5fd;
       border-radius: 8px;
       padding: 12px 14px;
       margin-top: 14px;
-      font-size: 0.9rem;
-      line-height: 1.45;
+      font-size: 0.92rem;
+      line-height: 1.5;
     }
     .pb-status {
       margin-top: 12px;
       font-weight: 700;
+      line-height: 1.45;
+      padding: 10px 12px;
+      border-radius: 8px;
+      display: none;
+    }
+    @media (max-width: 600px) {
+      .pb-card {
+        padding: 14px;
+        border-radius: 10px;
+      }
+      .pb-stage {
+        width: 240px;
+        height: 320px;
+      }
     }
   </style>
 </head>
@@ -132,7 +214,7 @@
     <nav class="side-nav" id="main-nav" aria-label="Hauptnavigation"></nav>
 
     <main class="content">
-      <section id="pa-leintuch-banner" style="background:#ffffff; color:#111111; border:2px solid #c5d7eb; border-left:6px solid #004080; border-radius:10px; padding:16px 18px; margin:0 0 16px 0; box-shadow:0 3px 10px rgba(0,64,128,0.08); text-align:center;">
+      <section id="pa-leintuch-banner" style="background:#ffffff; color:#111111; border:2px solid #c5d7eb; border-left:6px solid #004080; border-radius:12px; padding:14px 16px; margin:0 0 14px 0; box-shadow:0 3px 10px rgba(0,64,128,0.08); text-align:center;">
         <img src="assets/images/fw-namen-leintuch-haus-leer.jpg" alt="Namenskärtle-Leintuch-Haus mit freien Fenstern" style="max-width:340px; width:100%; height:auto; border-radius:8px; border:1px solid #cbd5e1; display:inline-block;">
         <p style="margin:10px auto 0 auto; max-width:540px; font-size:0.96rem; font-weight:700; color:#003366; line-height:1.45;">
           Unser Namenskärtle-Leintuch-Haus hat noch viele freie Fenster – bitte fülle es gerne mit deinem Bild und deinem Namen auf!
@@ -140,50 +222,64 @@
       </section>
 
       <section class="pb-card">
-        <h2 style="margin-top:0; color:#003366;">🪪 Passbild hochladen – Begrüßungshaus</h2>
-        <p style="margin-bottom:0;">
-          Hier kannst du ein Bild von dir hochladen, im Passbild-Format (3:4) zuschneiden und für unser
-          Begrüßungshaus / Namenskärtchen-Leintuch abschicken. Dein Bild wird automatisch auf eine kompakte
-          Passbildgröße verkleinert, damit es schnell lädt und gut über das Namenskärtchen passt.
+        <h2 style="margin-top:0; color:#003366; font-size:1.3rem;">🪪 Passbild hochladen – Begrüßungshaus</h2>
+        <p style="margin-bottom:0; line-height:1.5;">
+          Hier kannst du ein Bild von dir aufnehmen oder aus der Galerie wählen, im Passbild-Format (3:4) zuschneiden und für unser Begrüßungshaus / Namenskärtchen-Leintuch abschicken. Dein Bild wird automatisch auf eine kompakte Passbildgröße (300 × 400 px) verkleinert.
         </p>
       </section>
 
       <section class="pb-card" style="border-left-color:#1e6b24;">
-        <h3 style="margin-top:0; color:#1e6b24;">1. Bild auswählen &amp; Ausschnitt festlegen</h3>
+        <h3 style="margin-top:0; color:#1e6b24; font-size:1.1rem;">1. Bild auswählen &amp; Ausschnitt festlegen</h3>
 
-        <div>
-          <label class="pb-label" for="pb-file-input">Foto aufnehmen oder aus Galerie wählen</label>
-          <input type="file" id="pb-file-input" accept="image/*" class="pb-input" style="max-width:420px;">
+        <label class="pb-label">Foto aufnehmen oder aus Galerie wählen</label>
+        <div class="pb-file-row">
+          <button type="button" id="pb-pick-camera" class="pb-file-btn">📷 Kamera öffnen</button>
+          <button type="button" id="pb-pick-gallery" class="pb-file-btn">🖼️ Aus Galerie wählen</button>
         </div>
+        <input type="file" id="pb-camera-input" accept="image/*" capture="user" style="display:none;">
+        <input type="file" id="pb-gallery-input" accept="image/*" style="display:none;">
+        <div id="pb-selected-file-label" style="margin-top:8px; font-size:0.86rem; color:#475569;">Noch kein Bild gewählt.</div>
 
         <div id="pb-editor-wrap" style="display:none; margin-top:14px;">
           <div class="pb-crop-area">
             <div>
-              <div class="pb-stage" id="pb-stage" title="Ziehen zum Verschieben des Ausschnitts">
-                <canvas id="pb-stage-canvas" width="240" height="320" class="pb-stage-canvas"></canvas>
+              <div class="pb-stage" id="pb-stage" title="Mit 1 Finger ziehen zum Verschieben, mit 2 Fingern zoomen">
+                <canvas id="pb-stage-canvas" width="260" height="347" class="pb-stage-canvas"></canvas>
                 <div class="pb-guide-oval" aria-hidden="true"></div>
               </div>
               <small style="display:block; margin-top:6px; color:#475569; text-align:center;">
-                Ziehen zum Verschieben · Passbild-Format (3:4)
+                1 Finger: verschieben · 2 Finger: zoomen · Format 3:4
               </small>
             </div>
 
             <div class="pb-controls">
               <div class="pb-slider-row">
-                <label class="pb-label" for="pb-zoom-range">Ausschnitt / Zoom: <span id="pb-zoom-val">100%</span></label>
+                <div class="pb-slider-top">
+                  <label class="pb-label" for="pb-zoom-range" style="margin:0;">Zoom: <span id="pb-zoom-val">100%</span></label>
+                  <div class="pb-fine-btns">
+                    <button type="button" id="pb-zoom-minus" class="pb-step-btn" aria-label="Kleiner zoomen">−</button>
+                    <button type="button" id="pb-zoom-plus" class="pb-step-btn" aria-label="Größer zoomen">+</button>
+                  </div>
+                </div>
                 <input type="range" id="pb-zoom-range" class="pb-slider" min="100" max="280" value="100" step="1">
               </div>
 
               <div class="pb-slider-row">
-                <label class="pb-label" for="pb-rotate-range">Leicht drehen: <span id="pb-rotate-val">0°</span></label>
+                <div class="pb-slider-top">
+                  <label class="pb-label" for="pb-rotate-range" style="margin:0;">Drehen: <span id="pb-rotate-val">0°</span></label>
+                  <div class="pb-fine-btns">
+                    <button type="button" id="pb-rot-left" class="pb-step-btn" aria-label="Nach links drehen">↺</button>
+                    <button type="button" id="pb-rot-right" class="pb-step-btn" aria-label="Nach rechts drehen">↻</button>
+                  </div>
+                </div>
                 <input type="range" id="pb-rotate-range" class="pb-slider" min="-25" max="25" value="0" step="1">
               </div>
 
-              <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">
-                <button type="button" id="pb-reset-btn" class="pb-btn pb-btn-grey" style="padding:7px 12px; font-size:0.85rem;">↺ Ausschnitt zurücksetzen</button>
+              <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;">
+                <button type="button" id="pb-reset-btn" class="pb-btn pb-btn-grey">↺ Ausschnitt zurücksetzen</button>
               </div>
 
-              <div style="margin-top:14px; padding:10px 12px; background:#f1f5f9; border-radius:7px; font-size:0.86rem; color:#334155;">
+              <div style="margin-top:12px; padding:10px 12px; background:#f1f5f9; border-radius:8px; font-size:0.88rem; color:#334155;">
                 <strong>Passbild-Größe:</strong> 300 × 400 px (3:4) · <span id="pb-size-info">wird beim Absenden komprimiert</span>
               </div>
             </div>
@@ -192,22 +288,22 @@
       </section>
 
       <section class="pb-card">
-        <h3 style="margin-top:0; color:#003366;">2. Name, WhatsApp-Nummer &amp; Gestattung</h3>
-        <form id="pb-form">
+        <h3 style="margin-top:0; color:#003366; font-size:1.1rem;">2. Name, WhatsApp-Nummer &amp; Gestattung</h3>
+        <form id="pb-form" novalidate>
           <div class="pb-grid-2">
             <div>
               <label class="pb-label" for="pb-name">Dein Name *</label>
-              <input type="text" id="pb-name" class="pb-input" placeholder="Vor- und Nachname" required>
+              <input type="text" id="pb-name" class="pb-input" autocomplete="name" placeholder="Vor- und Nachname" required>
             </div>
             <div>
               <label class="pb-label" for="pb-whatsapp">WhatsApp-Nummer (für Rückfragen) *</label>
-              <input type="tel" id="pb-whatsapp" class="pb-input" placeholder="z. B. +49 170 1234567" required>
+              <input type="tel" id="pb-whatsapp" class="pb-input" inputmode="tel" autocomplete="tel" placeholder="z. B. +49 170 1234567" required>
             </div>
           </div>
 
           <div class="pb-consent-box">
-            <label style="display:flex; gap:10px; align-items:flex-start; cursor:pointer; margin:0;">
-              <input type="checkbox" id="pb-gestattung" required style="width:19px; height:19px; margin-top:2px; flex-shrink:0;">
+            <label style="display:flex; gap:12px; align-items:flex-start; cursor:pointer; margin:0;">
+              <input type="checkbox" id="pb-gestattung" required style="width:22px; height:22px; margin-top:2px; flex-shrink:0;">
               <span>
                 <strong>Gestattung / Einwilligung:</strong> Mit dem Abschicken erkläre ich mich damit einverstanden,
                 dass mein hochgeladenes Passbild für das Begrüßungshaus / Namenskärtchen-Leintuch des Freundeskreises
@@ -218,10 +314,10 @@
             </label>
           </div>
 
-          <div style="margin-top:16px; display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
-            <button type="submit" id="pb-submit-btn" class="pb-btn pb-btn-green">📤 Passbild absenden</button>
+          <div style="margin-top:16px;">
+            <button type="submit" id="pb-submit-btn" class="pb-btn pb-btn-green pb-submit-btn">📤 Passbild absenden</button>
           </div>
-          <div id="pb-status" class="pb-status"></div>
+          <div id="pb-status" class="pb-status" role="status" aria-live="polite"></div>
         </form>
       </section>
     </main>
@@ -236,7 +332,12 @@
     document.addEventListener("DOMContentLoaded", function () {
       const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzjtI-x26-DtKdZLR0B4JprIYRdi53iG2l8TKhz6HkwPYRe70eoPOcCOixRUDxEC0k7/exec";
 
-      const fileInput = document.getElementById("pb-file-input");
+      const camBtn = document.getElementById("pb-pick-camera");
+      const galBtn = document.getElementById("pb-pick-gallery");
+      const camInput = document.getElementById("pb-camera-input");
+      const galInput = document.getElementById("pb-gallery-input");
+      const selectedFileLabel = document.getElementById("pb-selected-file-label");
+
       const editorWrap = document.getElementById("pb-editor-wrap");
       const stage = document.getElementById("pb-stage");
       const canvas = document.getElementById("pb-stage-canvas");
@@ -244,6 +345,10 @@
 
       const zoomRange = document.getElementById("pb-zoom-range");
       const rotateRange = document.getElementById("pb-rotate-range");
+      const zoomMinus = document.getElementById("pb-zoom-minus");
+      const zoomPlus = document.getElementById("pb-zoom-plus");
+      const rotLeft = document.getElementById("pb-rot-left");
+      const rotRight = document.getElementById("pb-rot-right");
       const zoomVal = document.getElementById("pb-zoom-val");
       const rotateVal = document.getElementById("pb-rotate-val");
       const sizeInfo = document.getElementById("pb-size-info");
@@ -261,11 +366,35 @@
       let offsetY = 0;
       let zoomPct = 100;
       let rotateDeg = 0;
+
+      // 1-Finger-Drag + 2-Finger-Pinch-Zoom
       let isDragging = false;
       let dragStartX = 0;
       let dragStartY = 0;
       let startOffsetX = 0;
       let startOffsetY = 0;
+
+      let isPinching = false;
+      let pinchStartDist = 0;
+      let pinchStartZoom = 100;
+
+      function showStatus(type, msg) {
+        statusEl.style.display = "block";
+        if (type === "ok") {
+          statusEl.style.background = "#dcfce7";
+          statusEl.style.color = "#166534";
+          statusEl.style.border = "1px solid #86efac";
+        } else if (type === "err") {
+          statusEl.style.background = "#fee2e2";
+          statusEl.style.color = "#b91c1c";
+          statusEl.style.border = "1px solid #fca5a5";
+        } else {
+          statusEl.style.background = "#eff6ff";
+          statusEl.style.color = "#004080";
+          statusEl.style.border = "1px solid #93c5fd";
+        }
+        statusEl.textContent = msg;
+      }
 
       function getBaseScale() {
         if (!loadedImg) return 1;
@@ -292,7 +421,7 @@
         ctx.restore();
       }
 
-      function exportPassbildData(targetWidth = 300, targetHeight = 400, quality = 0.8) {
+      function exportPassbildData(targetWidth = 300, targetHeight = 400, quality = 0.82) {
         if (!loadedImg) return null;
         const outCanvas = document.createElement("canvas");
         outCanvas.width = targetWidth;
@@ -320,15 +449,31 @@
       }
 
       function updateEstimate() {
-        const exp = exportPassbildData(300, 400, 0.8);
+        const exp = exportPassbildData(300, 400, 0.82);
         if (exp) {
           sizeInfo.textContent = `ca. ${exp.approxKb} KB (kompakte Passbild-Datei)`;
         }
       }
 
-      fileInput.addEventListener("change", function (e) {
-        const file = e.target.files && e.target.files[0];
+      function setZoom(val) {
+        zoomPct = Math.max(100, Math.min(280, Math.round(val)));
+        zoomRange.value = String(zoomPct);
+        zoomVal.textContent = zoomPct + "%";
+        drawCropPreview();
+        updateEstimate();
+      }
+
+      function setRotate(deg) {
+        rotateDeg = Math.max(-25, Math.min(25, Math.round(deg)));
+        rotateRange.value = String(rotateDeg);
+        rotateVal.textContent = rotateDeg + "°";
+        drawCropPreview();
+        updateEstimate();
+      }
+
+      function loadImageFile(file) {
         if (!file) return;
+        selectedFileLabel.textContent = "Ausgewählt: " + (file.name || "Foto");
         const reader = new FileReader();
         reader.onload = function (ev) {
           const img = new Image();
@@ -336,12 +481,8 @@
             loadedImg = img;
             offsetX = 0;
             offsetY = 0;
-            zoomPct = 100;
-            rotateDeg = 0;
-            zoomRange.value = "100";
-            rotateRange.value = "0";
-            zoomVal.textContent = "100%";
-            rotateVal.textContent = "0°";
+            setZoom(100);
+            setRotate(0);
             editorWrap.style.display = "block";
             drawCropPreview();
             updateEstimate();
@@ -349,76 +490,108 @@
           img.src = ev.target.result;
         };
         reader.readAsDataURL(file);
-      });
+      }
 
-      zoomRange.addEventListener("input", function () {
-        zoomPct = Number(this.value) || 100;
-        zoomVal.textContent = zoomPct + "%";
-        drawCropPreview();
-        updateEstimate();
-      });
+      camBtn.addEventListener("click", () => camInput.click());
+      galBtn.addEventListener("click", () => galInput.click());
+      camInput.addEventListener("change", e => { if (e.target.files && e.target.files[0]) loadImageFile(e.target.files[0]); });
+      galInput.addEventListener("change", e => { if (e.target.files && e.target.files[0]) loadImageFile(e.target.files[0]); });
 
-      rotateRange.addEventListener("input", function () {
-        rotateDeg = Number(this.value) || 0;
-        rotateVal.textContent = rotateDeg + "°";
-        drawCropPreview();
-        updateEstimate();
-      });
+      zoomRange.addEventListener("input", function () { setZoom(Number(this.value) || 100); });
+      rotateRange.addEventListener("input", function () { setRotate(Number(this.value) || 0); });
+      zoomMinus.addEventListener("click", () => setZoom(zoomPct - 10));
+      zoomPlus.addEventListener("click", () => setZoom(zoomPct + 10));
+      rotLeft.addEventListener("click", () => setRotate(rotateDeg - 2));
+      rotRight.addEventListener("click", () => setRotate(rotateDeg + 2));
 
       resetBtn.addEventListener("click", function () {
         offsetX = 0;
         offsetY = 0;
-        zoomPct = 100;
-        rotateDeg = 0;
-        zoomRange.value = "100";
-        rotateRange.value = "0";
-        zoomVal.textContent = "100%";
-        rotateVal.textContent = "0°";
-        drawCropPreview();
-        updateEstimate();
+        setZoom(100);
+        setRotate(0);
       });
 
-      function onPointerDown(clientX, clientY) {
+      function getTouchDistance(t1, t2) {
+        const dx = t1.clientX - t2.clientX;
+        const dy = t1.clientY - t2.clientY;
+        return Math.hypot(dx, dy);
+      }
+
+      stage.addEventListener("touchstart", function (e) {
+        if (!loadedImg || !e.touches || e.touches.length === 0) return;
+        if (e.touches.length === 1) {
+          isPinching = false;
+          isDragging = true;
+          dragStartX = e.touches[0].clientX;
+          dragStartY = e.touches[0].clientY;
+          startOffsetX = offsetX;
+          startOffsetY = offsetY;
+        } else if (e.touches.length >= 2) {
+          isDragging = false;
+          isPinching = true;
+          pinchStartDist = Math.max(10, getTouchDistance(e.touches[0], e.touches[1]));
+          pinchStartZoom = zoomPct;
+        }
+      }, { passive: true });
+
+      stage.addEventListener("touchmove", function (e) {
+        if (!loadedImg || !e.touches || e.touches.length === 0) return;
+        e.preventDefault();
+        if (isPinching && e.touches.length >= 2) {
+          const dist = Math.max(10, getTouchDistance(e.touches[0], e.touches[1]));
+          const factor = dist / pinchStartDist;
+          setZoom(pinchStartZoom * factor);
+        } else if (isDragging && e.touches.length === 1) {
+          const rect = stage.getBoundingClientRect();
+          const scaleX = canvas.width / Math.max(1, rect.width);
+          const scaleY = canvas.height / Math.max(1, rect.height);
+          offsetX = startOffsetX + (e.touches[0].clientX - dragStartX) * scaleX;
+          offsetY = startOffsetY + (e.touches[0].clientY - dragStartY) * scaleY;
+          drawCropPreview();
+        }
+      }, { passive: false });
+
+      stage.addEventListener("touchend", function (e) {
+        if (!e.touches || e.touches.length === 0) {
+          if (isDragging || isPinching) {
+            isDragging = false;
+            isPinching = false;
+            updateEstimate();
+          }
+        } else if (e.touches.length === 1) {
+          isPinching = false;
+          isDragging = true;
+          dragStartX = e.touches[0].clientX;
+          dragStartY = e.touches[0].clientY;
+          startOffsetX = offsetX;
+          startOffsetY = offsetY;
+        }
+      }, { passive: true });
+
+      // Maus-Unterstützung für Desktop-Tests
+      let mouseDown = false;
+      stage.addEventListener("mousedown", function (e) {
         if (!loadedImg) return;
-        isDragging = true;
-        dragStartX = clientX;
-        dragStartY = clientY;
+        mouseDown = true;
+        dragStartX = e.clientX;
+        dragStartY = e.clientY;
         startOffsetX = offsetX;
         startOffsetY = offsetY;
-      }
-
-      function onPointerMove(clientX, clientY) {
-        if (!isDragging || !loadedImg) return;
-        offsetX = startOffsetX + (clientX - dragStartX);
-        offsetY = startOffsetY + (clientY - dragStartY);
+      });
+      window.addEventListener("mousemove", function (e) {
+        if (!mouseDown || !loadedImg) return;
+        const rect = stage.getBoundingClientRect();
+        const scaleX = canvas.width / Math.max(1, rect.width);
+        const scaleY = canvas.height / Math.max(1, rect.height);
+        offsetX = startOffsetX + (e.clientX - dragStartX) * scaleX;
+        offsetY = startOffsetY + (e.clientY - dragStartY) * scaleY;
         drawCropPreview();
-      }
-
-      function onPointerUp() {
-        if (!isDragging) return;
-        isDragging = false;
+      });
+      window.addEventListener("mouseup", function () {
+        if (!mouseDown) return;
+        mouseDown = false;
         updateEstimate();
-      }
-
-      stage.addEventListener("pointerdown", e => { try { stage.setPointerCapture(e.pointerId); } catch(err){} onPointerDown(e.clientX, e.clientY); });
-      stage.addEventListener("pointermove", e => { if (isDragging) onPointerMove(e.clientX, e.clientY); });
-      stage.addEventListener("pointerup", e => { try { stage.releasePointerCapture(e.pointerId); } catch(err){} onPointerUp(); });
-      stage.addEventListener("pointercancel", onPointerUp);
-      stage.addEventListener("mousedown", e => onPointerDown(e.clientX, e.clientY));
-      window.addEventListener("mousemove", e => onPointerMove(e.clientX, e.clientY));
-      window.addEventListener("mouseup", onPointerUp);
-
-      stage.addEventListener("touchstart", e => {
-        if (e.touches && e.touches[0]) {
-          onPointerDown(e.touches[0].clientX, e.touches[0].clientY);
-        }
-      }, { passive: true });
-      window.addEventListener("touchmove", e => {
-        if (isDragging && e.touches && e.touches[0]) {
-          onPointerMove(e.touches[0].clientX, e.touches[0].clientY);
-        }
-      }, { passive: true });
-      window.addEventListener("touchend", onPointerUp);
+      });
 
       form.addEventListener("submit", async function (e) {
         e.preventDefault();
@@ -427,35 +600,32 @@
         const gestVal = gestattungInput.checked;
 
         if (!nameVal) {
-          statusEl.style.color = "#b91c1c";
-          statusEl.textContent = "Bitte deinen Namen eingeben.";
+          showStatus("err", "Bitte deinen Namen eingeben.");
+          nameInput.focus();
           return;
         }
         if (!waVal) {
-          statusEl.style.color = "#b91c1c";
-          statusEl.textContent = "Bitte eine WhatsApp-Nummer für Rückfragen angeben.";
+          showStatus("err", "Bitte eine WhatsApp-Nummer für Rückfragen angeben.");
+          waInput.focus();
           return;
         }
         if (!gestVal) {
-          statusEl.style.color = "#b91c1c";
-          statusEl.textContent = "Bitte die Einwilligung / Gestattung ankreuzen.";
+          showStatus("err", "Bitte die Einwilligung / Gestattung ankreuzen.");
+          gestattungInput.focus();
           return;
         }
         if (!loadedImg) {
-          statusEl.style.color = "#b91c1c";
-          statusEl.textContent = "Bitte zuerst ein Bild hochladen und den Ausschnitt wählen.";
+          showStatus("err", "Bitte zuerst ein Bild aufnehmen oder aus der Galerie wählen.");
           return;
         }
 
-        const exported = exportPassbildData(300, 400, 0.8);
+        const exported = exportPassbildData(300, 400, 0.82);
         if (!exported || !exported.base64) {
-          statusEl.style.color = "#b91c1c";
-          statusEl.textContent = "Das zugeschnittene Bild konnte nicht erstellt werden.";
+          showStatus("err", "Das zugeschnittene Bild konnte nicht erstellt werden.");
           return;
         }
 
-        statusEl.style.color = "#004080";
-        statusEl.textContent = "Lade Passbild auf Google Drive hoch …";
+        showStatus("info", "Lade Passbild auf Google Drive hoch …");
         submitBtn.disabled = true;
 
         try {
@@ -475,17 +645,17 @@
           const res = await resp.json();
           if (res && res.ok) {
             form.reset();
+            camInput.value = "";
+            galInput.value = "";
+            selectedFileLabel.textContent = "Noch kein Bild gewählt.";
             loadedImg = null;
             editorWrap.style.display = "none";
-            statusEl.style.color = "#166534";
-            statusEl.textContent = "✓ Danke! Dein Passbild wurde gespeichert und steht für das Begrüßungshaus bereit.";
+            showStatus("ok", "✓ Danke! Dein Passbild wurde gespeichert und steht für das Begrüßungshaus bereit.");
           } else {
-            statusEl.style.color = "#b91c1c";
-            statusEl.textContent = (res && res.error) ? res.error : "Speichern fehlgeschlagen.";
+            showStatus("err", (res && res.error) ? res.error : "Speichern fehlgeschlagen.");
           }
         } catch (err) {
-          statusEl.style.color = "#b91c1c";
-          statusEl.textContent = "Verbindungsfehler beim Hochladen.";
+          showStatus("err", "Verbindungsfehler beim Hochladen.");
         } finally {
           submitBtn.disabled = false;
         }
