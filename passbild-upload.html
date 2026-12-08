@@ -90,7 +90,23 @@
       gap: 14px;
       align-items: flex-start;
       justify-content: center;
-      margin-top: 14px;
+      margin-top: 10px;
+    }
+    .pb-stage-column {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      max-width: 100%;
+    }
+    .pb-top-gestures-note {
+      display: none;
+      margin-bottom: 8px;
+      font-size: 0.88rem;
+      color: #334155;
+      font-weight: 600;
+      text-align: center;
+      overflow-wrap: anywhere;
+      max-width: 100%;
     }
     .pb-stage-row {
       display: flex;
@@ -151,6 +167,120 @@
       pointer-events: none;
       box-shadow: 0 0 0 999px rgba(15, 23, 42, 0.25);
     }
+    /* Icon-Knopf direkt unter dem Bild ohne Text (für Großansicht) */
+    .pb-expand-under-btn {
+      margin-top: 6px;
+      width: 46px;
+      height: 46px;
+      border-radius: 8px;
+      border: 1.5px solid #004080;
+      background: #004080;
+      color: #ffffff;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      box-shadow: 0 2px 6px rgba(0, 64, 128, 0.18);
+    }
+    .pb-expand-under-btn:active {
+      filter: brightness(0.9);
+    }
+    /* Symbol unten links auf dem Bild zum Verkleinern / Zurückgehen */
+    .pb-shrink-overlay-btn {
+      position: absolute;
+      left: 10px;
+      bottom: 10px;
+      z-index: 5;
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      border: 1.5px solid rgba(255, 255, 255, 0.9);
+      background: rgba(0, 64, 128, 0.88);
+      color: #ffffff;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.35);
+    }
+    .pb-shrink-overlay-btn:active {
+      background: #003366;
+    }
+    /* Großansicht-Modus auf der Seite */
+    body.pb-expanded-mode {
+      overflow: hidden;
+    }
+    body.pb-expanded-mode .site-header,
+    body.pb-expanded-mode .side-nav,
+    body.pb-expanded-mode .legal-footer,
+    body.pb-expanded-mode #pa-leintuch-banner,
+    body.pb-expanded-mode .pb-card:not(.pb-crop-card),
+    body.pb-expanded-mode .pb-card.pb-crop-card > h3,
+    body.pb-expanded-mode .pb-card.pb-crop-card > .pb-label,
+    body.pb-expanded-mode .pb-card.pb-crop-card > .pb-file-row,
+    body.pb-expanded-mode .pb-card.pb-crop-card > #pb-selected-file-label,
+    body.pb-expanded-mode .pb-controls,
+    body.pb-expanded-mode .pb-scroll-lane,
+    body.pb-expanded-mode .pb-expand-under-btn,
+    body.pb-expanded-mode .pb-under-caption {
+      display: none !important;
+    }
+    body.pb-expanded-mode .layout {
+      display: block;
+      margin: 0;
+      padding: 0;
+      max-width: 100%;
+    }
+    body.pb-expanded-mode .content {
+      margin: 0;
+      padding: 10px;
+      max-width: 100%;
+    }
+    body.pb-expanded-mode .pb-card.pb-crop-card {
+      position: fixed;
+      inset: 0;
+      z-index: 9990;
+      margin: 0;
+      border-radius: 0;
+      border: none;
+      background: #0f172a;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+    body.pb-expanded-mode #pb-editor-wrap {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      display: flex !important;
+      align-items: center;
+      justify-content: center;
+    }
+    body.pb-expanded-mode .pb-crop-area {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      align-items: center;
+      justify-content: center;
+    }
+    body.pb-expanded-mode .pb-stage-column,
+    body.pb-expanded-mode .pb-stage-row {
+      width: 100%;
+      height: 100%;
+      align-items: center;
+      justify-content: center;
+    }
+    body.pb-expanded-mode .pb-stage {
+      width: min(86vw, calc(84vh * 0.75));
+      height: min(84vh, calc(86vw * 1.3333));
+      max-width: 100%;
+      max-height: 100%;
+    }
+
     .pb-controls {
       flex: 1 1 210px;
       min-width: 0;
@@ -209,25 +339,14 @@
     .pb-readout-val {
       display: inline;
     }
-    .pb-mobile-hint {
-      display: none;
-      margin: 0 0 12px 0;
-      padding: 10px 12px;
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      color: #1e3a8a;
-      line-height: 1.45;
-      overflow-wrap: anywhere;
-    }
     @media (hover: none) and (pointer: coarse), (max-width: 768px) {
       .pb-desktop-only,
       .pb-readout-val,
-      .pb-size-box {
+      .pb-size-box,
+      .pb-controls {
         display: none !important;
       }
-      .pb-mobile-hint {
+      .pb-top-gestures-note {
         display: block;
       }
       .pb-scroll-lane {
@@ -250,7 +369,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 7px;
+      gap: 8px;
       overflow-wrap: anywhere;
       text-align: center;
     }
@@ -289,6 +408,20 @@
       display: none;
       overflow-wrap: anywhere;
       max-width: 100%;
+    }
+    .pb-hourglass {
+      display: none;
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      animation: pbSpinHourglass 1.4s linear infinite;
+    }
+    .pb-submit-btn.is-loading .pb-hourglass {
+      display: inline-block;
+    }
+    @keyframes pbSpinHourglass {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
     }
     @media (max-width: 600px) {
       .pb-card {
@@ -332,7 +465,7 @@
         </p>
       </section>
 
-      <section class="pb-card" style="border-left-color:#1e6b24;">
+      <section class="pb-card pb-crop-card" style="border-left-color:#1e6b24;">
         <h3 style="margin-top:0; color:#1e6b24; font-size:1.1rem;">1. Bild auswählen &amp; Ausschnitt festlegen</h3>
 
         <span class="pb-label">Foto aufnehmen oder aus Galerie wählen</span>
@@ -344,26 +477,38 @@
         <input type="file" id="pb-gallery-input" accept="image/*" style="display:none;">
         <div id="pb-selected-file-label" style="margin-top:8px; font-size:0.86rem; color:#475569; overflow-wrap:anywhere;">Noch kein Bild gewählt.</div>
 
-        <div id="pb-editor-wrap" style="display:none; margin-top:14px; max-width:100%;">
+        <div id="pb-editor-wrap" style="display:none; margin-top:12px; max-width:100%;">
           <div class="pb-crop-area">
-            <div style="max-width:100%;">
+            <div class="pb-stage-column">
+              <div class="pb-top-gestures-note">
+                Ein Finger schieben, zwei Finger zoomen und drehen.
+              </div>
               <div class="pb-stage-row">
-                <div class="pb-stage" id="pb-stage" title="Mit einem Finger schieben, mit zwei Fingern zoomen und drehen">
+                <div class="pb-stage" id="pb-stage" title="Ein Finger schieben, zwei Finger zoomen und drehen">
                   <canvas id="pb-stage-canvas" width="260" height="347" class="pb-stage-canvas"></canvas>
                   <div class="pb-guide-oval" aria-hidden="true"></div>
+                  <button type="button" id="pb-shrink-overlay-btn" class="pb-shrink-overlay-btn" aria-label="Bild verkleinern" title="Bild verkleinern">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polyline points="4 14 10 14 10 20"></polyline>
+                      <polyline points="20 10 14 10 14 4"></polyline>
+                      <line x1="14" y1="10" x2="21" y2="3"></line>
+                      <line x1="3" y1="21" x2="10" y2="14"></line>
+                    </svg>
+                  </button>
                 </div>
                 <div id="pb-scroll-lane" class="pb-scroll-lane" aria-hidden="true">Hier zum Scrollen ziehen</div>
               </div>
-              <small style="display:block; margin-top:6px; color:#475569; text-align:center; overflow-wrap:anywhere;">
-                Ein Finger: schieben · Zwei Finger: zoomen und drehen · Format 3:4
-              </small>
+              <button type="button" id="pb-expand-under-btn" class="pb-expand-under-btn" aria-label="Bild vergrößern" title="Bild vergrößern">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="15 3 21 3 21 9"></polyline>
+                  <polyline points="9 21 3 21 3 15"></polyline>
+                  <line x1="21" y1="3" x2="14" y2="10"></line>
+                  <line x1="3" y1="21" x2="10" y2="14"></line>
+                </svg>
+              </button>
             </div>
 
             <div class="pb-controls">
-              <div class="pb-mobile-hint">
-                Mit einem Finger verschieben, mit zwei Fingern zoomen und drehen. Rechts neben dem Bild oder über den Knopf unten kannst du sicher weiter nach unten scrollen.
-              </div>
-
               <div class="pb-slider-row">
                 <div class="pb-slider-top">
                   <label class="pb-label" for="pb-zoom-range" style="margin:0;">
@@ -437,7 +582,15 @@
           </div>
 
           <div style="margin-top:16px; max-width:100%;">
-            <button type="submit" id="pb-submit-btn" class="pb-btn pb-btn-green pb-submit-btn">Fensterbild absenden</button>
+            <button type="submit" id="pb-submit-btn" class="pb-btn pb-btn-green pb-submit-btn">
+              <svg class="pb-hourglass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 2h12"></path>
+                <path d="M6 22h12"></path>
+                <path d="M7 2c0 5 5 6 5 10s-5 5-5 10"></path>
+                <path d="M17 2c0 5-5 6-5 10s5 5 5 10"></path>
+              </svg>
+              <span id="pb-submit-label">Fensterbild absenden</span>
+            </button>
           </div>
           <div id="pb-status" class="pb-status" role="status" aria-live="polite"></div>
         </form>
@@ -465,6 +618,9 @@
       const canvas = document.getElementById("pb-stage-canvas");
       const ctx = canvas.getContext("2d");
 
+      const expandUnderBtn = document.getElementById("pb-expand-under-btn");
+      const shrinkOverlayBtn = document.getElementById("pb-shrink-overlay-btn");
+
       const zoomRange = document.getElementById("pb-zoom-range");
       const rotateRange = document.getElementById("pb-rotate-range");
       const zoomMinus = document.getElementById("pb-zoom-minus");
@@ -485,6 +641,7 @@
       const waInput = document.getElementById("pb-whatsapp");
       const gestattungInput = document.getElementById("pb-gestattung");
       const submitBtn = document.getElementById("pb-submit-btn");
+      const submitLabel = document.getElementById("pb-submit-label");
       const statusEl = document.getElementById("pb-status");
 
       let loadedImg = null;
@@ -492,6 +649,7 @@
       let offsetY = 0;
       let zoomPct = 100;
       let rotateDeg = 0;
+      let isExpanded = false;
 
       let isDragging = false;
       let dragStartX = 0;
@@ -532,13 +690,9 @@
 
       function getBaseScale() {
         if (!loadedImg) return 1;
-        const rad = Math.abs((rotateDeg * Math.PI) / 180);
-        const cos = Math.abs(Math.cos(rad));
-        const sin = Math.abs(Math.sin(rad));
-        const effW = loadedImg.width * cos + loadedImg.height * sin;
-        const effH = loadedImg.width * sin + loadedImg.height * cos;
-        const scaleW = canvas.width / Math.max(1, effW);
-        const scaleH = canvas.height / Math.max(1, effH);
+        // Proportionales Basis-Skalieren ohne Verzerrung (Seitenverhältnis bleibt 1:1)
+        const scaleW = canvas.width / Math.max(1, loadedImg.width);
+        const scaleH = canvas.height / Math.max(1, loadedImg.height);
         return Math.max(scaleW, scaleH);
       }
 
@@ -614,6 +768,12 @@
         updateEstimate();
       }
 
+      function setExpandedMode(expand) {
+        isExpanded = !!expand;
+        document.body.classList.toggle("pb-expanded-mode", isExpanded);
+        drawCropPreview();
+      }
+
       function loadImageFile(file) {
         if (!file) return;
         selectedFileLabel.textContent = "Ausgewählt: " + (file.name || "Foto");
@@ -641,6 +801,18 @@
       camInput.addEventListener("change", e => { if (e.target.files && e.target.files[0]) loadImageFile(e.target.files[0]); });
       galInput.addEventListener("change", e => { if (e.target.files && e.target.files[0]) loadImageFile(e.target.files[0]); });
 
+      if (expandUnderBtn) {
+        expandUnderBtn.addEventListener("click", function () {
+          setExpandedMode(true);
+        });
+      }
+      if (shrinkOverlayBtn) {
+        shrinkOverlayBtn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          setExpandedMode(false);
+        });
+      }
+
       if (zoomRange) {
         zoomRange.addEventListener("input", function () { setZoom(Number(this.value) || 100); });
       }
@@ -664,6 +836,7 @@
 
       if (scrollDownBtn && formSection) {
         scrollDownBtn.addEventListener("click", function () {
+          setExpandedMode(false);
           formSection.scrollIntoView({ behavior: "smooth", block: "start" });
         });
       }
@@ -788,6 +961,8 @@
 
         showStatus("info", "Lade Fensterbild auf Google Drive hoch …");
         submitBtn.disabled = true;
+        submitBtn.classList.add("is-loading");
+        if (submitLabel) submitLabel.textContent = "Wird gesendet …";
 
         try {
           const resp = await fetch(WEB_APP_URL, {
@@ -805,6 +980,7 @@
           });
           const res = await resp.json();
           if (res && res.ok) {
+            setExpandedMode(false);
             form.reset();
             camInput.value = "";
             galInput.value = "";
@@ -819,6 +995,8 @@
           showStatus("err", "Verbindungsfehler beim Hochladen.");
         } finally {
           submitBtn.disabled = false;
+          submitBtn.classList.remove("is-loading");
+          if (submitLabel) submitLabel.textContent = "Fensterbild absenden";
         }
       });
     });
