@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Fensterbild hochladen – Begrüßungshäusle – FFLW</title>
+  <title>Fensterbild hochladen – FFLW</title>
   <link rel="stylesheet" href="style.css">
   <style>
     html, body {
@@ -167,7 +167,6 @@
       pointer-events: none;
       box-shadow: 0 0 0 999px rgba(15, 23, 42, 0.25);
     }
-    /* Icon-Knopf unmittelbar unter dem Bild ohne Text (nur in normaler Ansicht zum Vergrößern) */
     .pb-expand-under-btn {
       margin-top: 6px;
       width: 46px;
@@ -186,7 +185,6 @@
     .pb-expand-under-btn:active {
       filter: brightness(0.9);
     }
-    /* Grüner Haken-Knopf unten links am Rand in der vergrößerten Ansicht zum Abschließen */
     .pb-done-overlay-btn {
       display: none;
       position: absolute;
@@ -215,7 +213,6 @@
       display: none !important;
     }
 
-    /* Großansicht-Modus auf der Seite */
     body.pb-expanded-mode {
       overflow: hidden;
     }
@@ -281,8 +278,8 @@
       justify-content: center;
     }
     body.pb-expanded-mode .pb-stage {
-      width: min(94vw, calc(92vh * 0.75));
-      height: min(92vh, calc(94vw * 1.3333));
+      width: min(92vw, calc(86vh * 0.75));
+      height: min(86vh, calc(92vw * 1.3333));
       max-width: 100%;
       max-height: 100%;
     }
@@ -435,8 +432,8 @@
         border-radius: 10px;
       }
       .pb-stage {
-        width: 204px;
-        height: 272px;
+        width: 180px;
+        height: 240px;
       }
       .pb-scroll-lane {
         width: 40px;
@@ -464,7 +461,7 @@
       </section>
 
       <section class="pb-card">
-        <h2 style="margin-top:0; color:#003366; font-size:1.3rem;">Fensterbild hochladen – Begrüßungshäusle</h2>
+        <h2 style="margin-top:0; color:#003366; font-size:1.3rem;">Fensterbild hochladen</h2>
         <p style="margin-bottom:0; line-height:1.5;">
           Hier kannst du ein Bild von dir aufnehmen oder aus der Galerie wählen, zuschneiden, drehen, zoomen und an uns abschicken.
           Dein Bild wird automatisch auf eine kompakte Größe verkleinert.
@@ -647,7 +644,6 @@
       const submitLabel = document.getElementById("pb-submit-label");
       const statusEl = document.getElementById("pb-status");
 
-      // Interne Arbeits-Koordinaten im festen 3:4-Bezugsraum (300 x 400)
       const LOGIC_W = 300;
       const LOGIC_H = 400;
 
@@ -708,7 +704,6 @@
 
       function getBaseScaleLogic() {
         if (!loadedImg) return 1;
-        // Proportionales Basis-Skalieren (Seitenverhältnis des Bildes bleibt unverzerrt)
         const scaleW = LOGIC_W / Math.max(1, loadedImg.width);
         const scaleH = LOGIC_H / Math.max(1, loadedImg.height);
         return Math.max(scaleW, scaleH);
@@ -722,7 +717,6 @@
 
         if (!loadedImg) return;
 
-        // Einheitliche Transformation im 3:4-Logikraum, skaliert auf tatsächliche Canvas-Pixel
         const viewScale = canvas.width / LOGIC_W;
         const baseScale = getBaseScaleLogic();
         const totalScale = baseScale * (zoomPct / 100) * viewScale;
@@ -789,9 +783,10 @@
         updateEstimate();
       }
 
-      function setExpandedMode(expand, scrollToCrop = false) {
+      function setExpandedMode(expand, scrollToCrop) {
         isExpanded = !!expand;
         document.body.classList.toggle("pb-expanded-mode", isExpanded);
+        drawCropPreview();
         requestAnimationFrame(() => {
           drawCropPreview();
           if (!isExpanded && scrollToCrop && cropCard) {
