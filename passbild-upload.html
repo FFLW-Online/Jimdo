@@ -76,8 +76,8 @@
     }
     .pb-stage {
       position: relative;
-      width: 260px;
-      height: 346.67px;
+      width: 270px;
+      height: 360px;
       max-width: 100%;
       background: #e2e8f0;
       border: 3px solid #004080;
@@ -124,17 +124,19 @@
     }
     .pb-fine-btns {
       display: inline-flex;
+      flex-wrap: wrap;
       gap: 6px;
     }
     .pb-step-btn {
-      min-width: 38px;
-      min-height: 38px;
+      min-width: 40px;
+      min-height: 40px;
+      padding: 0 9px;
       border: 1px solid #94a3b8;
       background: #f8fafc;
       color: #0f172a;
-      border-radius: 6px;
+      border-radius: 7px;
       font-weight: 700;
-      font-size: 1rem;
+      font-size: 0.95rem;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -148,6 +150,29 @@
       height: 28px;
       accent-color: #004080;
       cursor: pointer;
+    }
+    /* Schieberegler auf dem Handy komplett ausblenden, auf Desktop sichtbar */
+    .pb-desktop-only {
+      display: block;
+    }
+    .pb-mobile-hint {
+      display: none;
+      margin: 0 0 12px 0;
+      padding: 10px 12px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      color: #1e3a8a;
+      line-height: 1.45;
+    }
+    @media (hover: none) and (pointer: coarse), (max-width: 768px) {
+      .pb-desktop-only {
+        display: none !important;
+      }
+      .pb-mobile-hint {
+        display: block;
+      }
     }
     .pb-btn {
       background: #004080;
@@ -197,8 +222,8 @@
         border-radius: 10px;
       }
       .pb-stage {
-        width: 240px;
-        height: 320px;
+        width: 252px;
+        height: 336px;
       }
     }
   </style>
@@ -243,16 +268,20 @@
         <div id="pb-editor-wrap" style="display:none; margin-top:14px;">
           <div class="pb-crop-area">
             <div>
-              <div class="pb-stage" id="pb-stage" title="Mit 1 Finger ziehen zum Verschieben, mit 2 Fingern zoomen">
-                <canvas id="pb-stage-canvas" width="260" height="347" class="pb-stage-canvas"></canvas>
+              <div class="pb-stage" id="pb-stage" title="Mit 1 Finger schieben, mit 2 Fingern zoomen und drehen">
+                <canvas id="pb-stage-canvas" width="270" height="360" class="pb-stage-canvas"></canvas>
                 <div class="pb-guide-oval" aria-hidden="true"></div>
               </div>
               <small style="display:block; margin-top:6px; color:#475569; text-align:center;">
-                1 Finger: verschieben · 2 Finger: zoomen · Format 3:4
+                1 Finger: verschieben · 2 Finger: zoomen &amp; drehen · 3:4
               </small>
             </div>
 
             <div class="pb-controls">
+              <div class="pb-mobile-hint">
+                <strong>Handy-Bedienung:</strong> 1 Finger zum Verschieben, 2 Finger zum Auf-/Zuziehen (Zoom) und Drehen – darunter helfen die Knöpfe für 90°-Drehungen und Feinschliff.
+              </div>
+
               <div class="pb-slider-row">
                 <div class="pb-slider-top">
                   <label class="pb-label" for="pb-zoom-range" style="margin:0;">Zoom: <span id="pb-zoom-val">100%</span></label>
@@ -261,18 +290,24 @@
                     <button type="button" id="pb-zoom-plus" class="pb-step-btn" aria-label="Größer zoomen">+</button>
                   </div>
                 </div>
-                <input type="range" id="pb-zoom-range" class="pb-slider" min="100" max="280" value="100" step="1">
+                <div class="pb-desktop-only">
+                  <input type="range" id="pb-zoom-range" class="pb-slider" min="65" max="280" value="100" step="1">
+                </div>
               </div>
 
               <div class="pb-slider-row">
                 <div class="pb-slider-top">
-                  <label class="pb-label" for="pb-rotate-range" style="margin:0;">Drehen: <span id="pb-rotate-val">0°</span></label>
+                  <label class="pb-label" for="pb-rotate-range" style="margin:0;">Drehung: <span id="pb-rotate-val">0°</span></label>
                   <div class="pb-fine-btns">
-                    <button type="button" id="pb-rot-left" class="pb-step-btn" aria-label="Nach links drehen">↺</button>
-                    <button type="button" id="pb-rot-right" class="pb-step-btn" aria-label="Nach rechts drehen">↻</button>
+                    <button type="button" id="pb-rot-minus5" class="pb-step-btn" title="5° gegen den Uhrzeigersinn">↺ 5°</button>
+                    <button type="button" id="pb-rot-plus5" class="pb-step-btn" title="5° im Uhrzeigersinn">↻ 5°</button>
+                    <button type="button" id="pb-rot-90-left" class="pb-step-btn" title="90° nach links drehen">90° ↺</button>
+                    <button type="button" id="pb-rot-90-right" class="pb-step-btn" title="90° nach rechts drehen">90° ↻</button>
                   </div>
                 </div>
-                <input type="range" id="pb-rotate-range" class="pb-slider" min="-25" max="25" value="0" step="1">
+                <div class="pb-desktop-only">
+                  <input type="range" id="pb-rotate-range" class="pb-slider" min="-180" max="180" value="0" step="1">
+                </div>
               </div>
 
               <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;">
@@ -347,8 +382,10 @@
       const rotateRange = document.getElementById("pb-rotate-range");
       const zoomMinus = document.getElementById("pb-zoom-minus");
       const zoomPlus = document.getElementById("pb-zoom-plus");
-      const rotLeft = document.getElementById("pb-rot-left");
-      const rotRight = document.getElementById("pb-rot-right");
+      const rotMinus5 = document.getElementById("pb-rot-minus5");
+      const rotPlus5 = document.getElementById("pb-rot-plus5");
+      const rot90Left = document.getElementById("pb-rot-90-left");
+      const rot90Right = document.getElementById("pb-rot-90-right");
       const zoomVal = document.getElementById("pb-zoom-val");
       const rotateVal = document.getElementById("pb-rotate-val");
       const sizeInfo = document.getElementById("pb-size-info");
@@ -367,16 +404,25 @@
       let zoomPct = 100;
       let rotateDeg = 0;
 
-      // 1-Finger-Drag + 2-Finger-Pinch-Zoom
+      // 1-Finger-Drag + 2-Finger-Pinch-Zoom & 2-Finger-Drehen
       let isDragging = false;
       let dragStartX = 0;
       let dragStartY = 0;
       let startOffsetX = 0;
       let startOffsetY = 0;
 
-      let isPinching = false;
+      let isPinchOrTwist = false;
       let pinchStartDist = 0;
       let pinchStartZoom = 100;
+      let twistStartAngle = 0;
+      let twistStartDeg = 0;
+
+      function normalizeDeg(deg) {
+        let d = Math.round(deg);
+        while (d > 180) d -= 360;
+        while (d < -180) d += 360;
+        return d;
+      }
 
       function showStatus(type, msg) {
         statusEl.style.display = "block";
@@ -398,8 +444,13 @@
 
       function getBaseScale() {
         if (!loadedImg) return 1;
-        const scaleW = canvas.width / loadedImg.width;
-        const scaleH = canvas.height / loadedImg.height;
+        const rad = Math.abs((rotateDeg * Math.PI) / 180);
+        const cos = Math.abs(Math.cos(rad));
+        const sin = Math.abs(Math.sin(rad));
+        const effW = loadedImg.width * cos + loadedImg.height * sin;
+        const effH = loadedImg.width * sin + loadedImg.height * cos;
+        const scaleW = canvas.width / Math.max(1, effW);
+        const scaleH = canvas.height / Math.max(1, effH);
         return Math.max(scaleW, scaleH);
       }
 
@@ -456,16 +507,20 @@
       }
 
       function setZoom(val) {
-        zoomPct = Math.max(100, Math.min(280, Math.round(val)));
-        zoomRange.value = String(zoomPct);
+        zoomPct = Math.max(65, Math.min(280, Math.round(val)));
+        if (zoomRange) zoomRange.value = String(zoomPct);
         zoomVal.textContent = zoomPct + "%";
         drawCropPreview();
         updateEstimate();
       }
 
-      function setRotate(deg) {
-        rotateDeg = Math.max(-25, Math.min(25, Math.round(deg)));
-        rotateRange.value = String(rotateDeg);
+      function setRotate(deg, snap90 = false) {
+        let nextDeg = normalizeDeg(deg);
+        if (snap90) {
+          nextDeg = normalizeDeg(Math.round(nextDeg / 90) * 90);
+        }
+        rotateDeg = nextDeg;
+        if (rotateRange) rotateRange.value = String(rotateDeg);
         rotateVal.textContent = rotateDeg + "°";
         drawCropPreview();
         updateEstimate();
@@ -481,6 +536,7 @@
             loadedImg = img;
             offsetX = 0;
             offsetY = 0;
+            rotateDeg = 0;
             setZoom(100);
             setRotate(0);
             editorWrap.style.display = "block";
@@ -497,30 +553,39 @@
       camInput.addEventListener("change", e => { if (e.target.files && e.target.files[0]) loadImageFile(e.target.files[0]); });
       galInput.addEventListener("change", e => { if (e.target.files && e.target.files[0]) loadImageFile(e.target.files[0]); });
 
-      zoomRange.addEventListener("input", function () { setZoom(Number(this.value) || 100); });
-      rotateRange.addEventListener("input", function () { setRotate(Number(this.value) || 0); });
+      if (zoomRange) {
+        zoomRange.addEventListener("input", function () { setZoom(Number(this.value) || 100); });
+      }
+      if (rotateRange) {
+        rotateRange.addEventListener("input", function () { setRotate(Number(this.value) || 0); });
+      }
       zoomMinus.addEventListener("click", () => setZoom(zoomPct - 10));
       zoomPlus.addEventListener("click", () => setZoom(zoomPct + 10));
-      rotLeft.addEventListener("click", () => setRotate(rotateDeg - 2));
-      rotRight.addEventListener("click", () => setRotate(rotateDeg + 2));
+      rotMinus5.addEventListener("click", () => setRotate(rotateDeg - 5));
+      rotPlus5.addEventListener("click", () => setRotate(rotateDeg + 5));
+      rot90Left.addEventListener("click", () => setRotate(rotateDeg - 90, true));
+      rot90Right.addEventListener("click", () => setRotate(rotateDeg + 90, true));
 
       resetBtn.addEventListener("click", function () {
         offsetX = 0;
         offsetY = 0;
+        rotateDeg = 0;
         setZoom(100);
         setRotate(0);
       });
 
       function getTouchDistance(t1, t2) {
-        const dx = t1.clientX - t2.clientX;
-        const dy = t1.clientY - t2.clientY;
-        return Math.hypot(dx, dy);
+        return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+      }
+
+      function getTouchAngleDeg(t1, t2) {
+        return (Math.atan2(t2.clientY - t1.clientY, t2.clientX - t1.clientX) * 180) / Math.PI;
       }
 
       stage.addEventListener("touchstart", function (e) {
         if (!loadedImg || !e.touches || e.touches.length === 0) return;
         if (e.touches.length === 1) {
-          isPinching = false;
+          isPinchOrTwist = false;
           isDragging = true;
           dragStartX = e.touches[0].clientX;
           dragStartY = e.touches[0].clientY;
@@ -528,19 +593,27 @@
           startOffsetY = offsetY;
         } else if (e.touches.length >= 2) {
           isDragging = false;
-          isPinching = true;
+          isPinchOrTwist = true;
           pinchStartDist = Math.max(10, getTouchDistance(e.touches[0], e.touches[1]));
           pinchStartZoom = zoomPct;
+          twistStartAngle = getTouchAngleDeg(e.touches[0], e.touches[1]);
+          twistStartDeg = rotateDeg;
         }
       }, { passive: true });
 
       stage.addEventListener("touchmove", function (e) {
         if (!loadedImg || !e.touches || e.touches.length === 0) return;
         e.preventDefault();
-        if (isPinching && e.touches.length >= 2) {
+        if (isPinchOrTwist && e.touches.length >= 2) {
           const dist = Math.max(10, getTouchDistance(e.touches[0], e.touches[1]));
           const factor = dist / pinchStartDist;
           setZoom(pinchStartZoom * factor);
+
+          const angleNow = getTouchAngleDeg(e.touches[0], e.touches[1]);
+          let deltaDeg = angleNow - twistStartAngle;
+          while (deltaDeg > 180) deltaDeg -= 360;
+          while (deltaDeg < -180) deltaDeg += 360;
+          setRotate(twistStartDeg + deltaDeg);
         } else if (isDragging && e.touches.length === 1) {
           const rect = stage.getBoundingClientRect();
           const scaleX = canvas.width / Math.max(1, rect.width);
@@ -553,13 +626,13 @@
 
       stage.addEventListener("touchend", function (e) {
         if (!e.touches || e.touches.length === 0) {
-          if (isDragging || isPinching) {
+          if (isDragging || isPinchOrTwist) {
             isDragging = false;
-            isPinching = false;
+            isPinchOrTwist = false;
             updateEstimate();
           }
         } else if (e.touches.length === 1) {
-          isPinching = false;
+          isPinchOrTwist = false;
           isDragging = true;
           dragStartX = e.touches[0].clientX;
           dragStartY = e.touches[0].clientY;
