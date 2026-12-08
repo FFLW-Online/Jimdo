@@ -117,8 +117,8 @@
     }
     .pb-stage {
       position: relative;
-      width: 260px;
-      height: 346.67px;
+      width: 240px;
+      height: 320px;
       max-width: 100%;
       background: #e2e8f0;
       border: 3px solid #004080;
@@ -167,7 +167,7 @@
       pointer-events: none;
       box-shadow: 0 0 0 999px rgba(15, 23, 42, 0.25);
     }
-    /* Icon-Knopf direkt unter dem Bild ohne Text (für Großansicht) */
+    /* Icon-Knopf unmittelbar unter dem Bild ohne Text (nur in normaler Ansicht zum Vergrößern) */
     .pb-expand-under-btn {
       margin-top: 6px;
       width: 46px;
@@ -186,28 +186,35 @@
     .pb-expand-under-btn:active {
       filter: brightness(0.9);
     }
-    /* Symbol unten links auf dem Bild zum Verkleinern / Zurückgehen */
-    .pb-shrink-overlay-btn {
+    /* Grüner Haken-Knopf unten links am Rand in der vergrößerten Ansicht zum Abschließen */
+    .pb-done-overlay-btn {
+      display: none;
       position: absolute;
-      left: 10px;
-      bottom: 10px;
+      left: 8px;
+      bottom: 8px;
       z-index: 5;
-      width: 44px;
-      height: 44px;
+      width: 38px;
+      height: 38px;
       border-radius: 8px;
-      border: 1.5px solid rgba(255, 255, 255, 0.9);
-      background: rgba(0, 64, 128, 0.88);
+      border: 1.5px solid #ffffff;
+      background: #1e6b24;
       color: #ffffff;
       cursor: pointer;
-      display: inline-flex;
       align-items: center;
       justify-content: center;
       padding: 0;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.35);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.45);
     }
-    .pb-shrink-overlay-btn:active {
-      background: #003366;
+    .pb-done-overlay-btn:active {
+      background: #16521b;
     }
+    body.pb-expanded-mode .pb-done-overlay-btn {
+      display: inline-flex;
+    }
+    body.pb-expanded-mode .pb-expand-under-btn {
+      display: none !important;
+    }
+
     /* Großansicht-Modus auf der Seite */
     body.pb-expanded-mode {
       overflow: hidden;
@@ -223,8 +230,7 @@
     body.pb-expanded-mode .pb-card.pb-crop-card > #pb-selected-file-label,
     body.pb-expanded-mode .pb-controls,
     body.pb-expanded-mode .pb-scroll-lane,
-    body.pb-expanded-mode .pb-expand-under-btn,
-    body.pb-expanded-mode .pb-under-caption {
+    body.pb-expanded-mode .pb-top-gestures-note {
       display: none !important;
     }
     body.pb-expanded-mode .layout {
@@ -235,7 +241,7 @@
     }
     body.pb-expanded-mode .content {
       margin: 0;
-      padding: 10px;
+      padding: 8px;
       max-width: 100%;
     }
     body.pb-expanded-mode .pb-card.pb-crop-card {
@@ -250,7 +256,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 12px;
+      padding: 8px;
     }
     body.pb-expanded-mode #pb-editor-wrap {
       margin: 0;
@@ -275,8 +281,8 @@
       justify-content: center;
     }
     body.pb-expanded-mode .pb-stage {
-      width: min(86vw, calc(84vh * 0.75));
-      height: min(84vh, calc(86vw * 1.3333));
+      width: min(94vw, calc(92vh * 0.75));
+      height: min(92vh, calc(94vw * 1.3333));
       max-width: 100%;
       max-height: 100%;
     }
@@ -465,15 +471,14 @@
         </p>
       </section>
 
-      <section class="pb-card pb-crop-card" style="border-left-color:#1e6b24;">
-        <h3 style="margin-top:0; color:#1e6b24; font-size:1.1rem;">1. Bild auswählen &amp; Ausschnitt festlegen</h3>
+      <section id="pb-crop-card" class="pb-card pb-crop-card" style="border-left-color:#1e6b24;">
+        <h3 style="margin-top:0; color:#1e6b24; font-size:1.1rem;">1. Foto wählen</h3>
 
-        <span class="pb-label">Foto aufnehmen oder aus Galerie wählen</span>
         <div class="pb-file-row">
-          <button type="button" id="pb-pick-camera" class="pb-file-btn">Kamera öffnen</button>
-          <button type="button" id="pb-pick-gallery" class="pb-file-btn">Aus Galerie wählen</button>
+          <button type="button" id="pb-pick-camera" class="pb-file-btn">Foto aufnehmen</button>
+          <button type="button" id="pb-pick-gallery" class="pb-file-btn">Foto wählen</button>
         </div>
-        <input type="file" id="pb-camera-input" accept="image/*" capture="user" style="display:none;">
+        <input type="file" id="pb-camera-input" accept="image/*" capture="environment" style="display:none;">
         <input type="file" id="pb-gallery-input" accept="image/*" style="display:none;">
         <div id="pb-selected-file-label" style="margin-top:8px; font-size:0.86rem; color:#475569; overflow-wrap:anywhere;">Noch kein Bild gewählt.</div>
 
@@ -485,14 +490,11 @@
               </div>
               <div class="pb-stage-row">
                 <div class="pb-stage" id="pb-stage" title="Ein Finger schieben, zwei Finger zoomen und drehen">
-                  <canvas id="pb-stage-canvas" width="260" height="347" class="pb-stage-canvas"></canvas>
+                  <canvas id="pb-stage-canvas" width="300" height="400" class="pb-stage-canvas"></canvas>
                   <div class="pb-guide-oval" aria-hidden="true"></div>
-                  <button type="button" id="pb-shrink-overlay-btn" class="pb-shrink-overlay-btn" aria-label="Bild verkleinern" title="Bild verkleinern">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <polyline points="4 14 10 14 10 20"></polyline>
-                      <polyline points="20 10 14 10 14 4"></polyline>
-                      <line x1="14" y1="10" x2="21" y2="3"></line>
-                      <line x1="3" y1="21" x2="10" y2="14"></line>
+                  <button type="button" id="pb-done-overlay-btn" class="pb-done-overlay-btn" aria-label="Ausschnitt übernehmen" title="Ausschnitt übernehmen">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polyline points="20 6 9 17 4 12"></polyline>
                     </svg>
                   </button>
                 </div>
@@ -555,7 +557,7 @@
       </section>
 
       <section id="pb-form-section" class="pb-card">
-        <h3 style="margin-top:0; color:#003366; font-size:1.1rem;">2. Name, WhatsApp-Nummer &amp; Gestattung</h3>
+        <h3 style="margin-top:0; color:#003366; font-size:1.1rem;">2. Name (WhatsApp)</h3>
         <form id="pb-form" novalidate>
           <div class="pb-grid-2">
             <div>
@@ -563,7 +565,7 @@
               <input type="text" id="pb-name" class="pb-input" autocomplete="name" placeholder="Vor- und Nachname" required>
             </div>
             <div>
-              <label class="pb-label" for="pb-whatsapp">WhatsApp-Nummer für Rückfragen (optional)</label>
+              <label class="pb-label" for="pb-whatsapp">WhatsApp (optional)</label>
               <input type="tel" id="pb-whatsapp" class="pb-input" inputmode="tel" autocomplete="tel" placeholder="z. B. +49 170 1234567">
             </div>
           </div>
@@ -613,13 +615,14 @@
       const galInput = document.getElementById("pb-gallery-input");
       const selectedFileLabel = document.getElementById("pb-selected-file-label");
 
+      const cropCard = document.getElementById("pb-crop-card");
       const editorWrap = document.getElementById("pb-editor-wrap");
       const stage = document.getElementById("pb-stage");
       const canvas = document.getElementById("pb-stage-canvas");
       const ctx = canvas.getContext("2d");
 
       const expandUnderBtn = document.getElementById("pb-expand-under-btn");
-      const shrinkOverlayBtn = document.getElementById("pb-shrink-overlay-btn");
+      const doneOverlayBtn = document.getElementById("pb-done-overlay-btn");
 
       const zoomRange = document.getElementById("pb-zoom-range");
       const rotateRange = document.getElementById("pb-rotate-range");
@@ -643,6 +646,10 @@
       const submitBtn = document.getElementById("pb-submit-btn");
       const submitLabel = document.getElementById("pb-submit-label");
       const statusEl = document.getElementById("pb-status");
+
+      // Interne Arbeits-Koordinaten im festen 3:4-Bezugsraum (300 x 400)
+      const LOGIC_W = 300;
+      const LOGIC_H = 400;
 
       let loadedImg = null;
       let offsetX = 0;
@@ -688,26 +695,40 @@
         statusEl.textContent = msg;
       }
 
-      function getBaseScale() {
+      function syncCanvasResolution() {
+        const rect = stage.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.max(1, Math.round((rect.width || LOGIC_W) * dpr));
+        const h = Math.max(1, Math.round((rect.height || LOGIC_H) * dpr));
+        if (canvas.width !== w || canvas.height !== h) {
+          canvas.width = w;
+          canvas.height = h;
+        }
+      }
+
+      function getBaseScaleLogic() {
         if (!loadedImg) return 1;
-        // Proportionales Basis-Skalieren ohne Verzerrung (Seitenverhältnis bleibt 1:1)
-        const scaleW = canvas.width / Math.max(1, loadedImg.width);
-        const scaleH = canvas.height / Math.max(1, loadedImg.height);
+        // Proportionales Basis-Skalieren (Seitenverhältnis des Bildes bleibt unverzerrt)
+        const scaleW = LOGIC_W / Math.max(1, loadedImg.width);
+        const scaleH = LOGIC_H / Math.max(1, loadedImg.height);
         return Math.max(scaleW, scaleH);
       }
 
       function drawCropPreview() {
+        syncCanvasResolution();
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         ctx.fillStyle = "#e2e8f0";
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
         if (!loadedImg) return;
 
-        const baseScale = getBaseScale();
-        const totalScale = baseScale * (zoomPct / 100);
+        // Einheitliche Transformation im 3:4-Logikraum, skaliert auf tatsächliche Canvas-Pixel
+        const viewScale = canvas.width / LOGIC_W;
+        const baseScale = getBaseScaleLogic();
+        const totalScale = baseScale * (zoomPct / 100) * viewScale;
 
         ctx.save();
-        ctx.translate(canvas.width / 2 + offsetX, canvas.height / 2 + offsetY);
+        ctx.translate((LOGIC_W / 2 + offsetX) * viewScale, (LOGIC_H / 2 + offsetY) * viewScale);
         ctx.rotate((rotateDeg * Math.PI) / 180);
         ctx.scale(totalScale, totalScale);
         ctx.drawImage(loadedImg, -loadedImg.width / 2, -loadedImg.height / 2);
@@ -724,12 +745,12 @@
         octx.fillStyle = "#ffffff";
         octx.fillRect(0, 0, targetWidth, targetHeight);
 
-        const ratioFactor = targetWidth / canvas.width;
-        const baseScale = getBaseScale();
-        const totalScale = baseScale * (zoomPct / 100) * ratioFactor;
+        const viewScale = targetWidth / LOGIC_W;
+        const baseScale = getBaseScaleLogic();
+        const totalScale = baseScale * (zoomPct / 100) * viewScale;
 
         octx.save();
-        octx.translate(targetWidth / 2 + offsetX * ratioFactor, targetHeight / 2 + offsetY * ratioFactor);
+        octx.translate((LOGIC_W / 2 + offsetX) * viewScale, (LOGIC_H / 2 + offsetY) * viewScale);
         octx.rotate((rotateDeg * Math.PI) / 180);
         octx.scale(totalScale, totalScale);
         octx.drawImage(loadedImg, -loadedImg.width / 2, -loadedImg.height / 2);
@@ -768,10 +789,15 @@
         updateEstimate();
       }
 
-      function setExpandedMode(expand) {
+      function setExpandedMode(expand, scrollToCrop = false) {
         isExpanded = !!expand;
         document.body.classList.toggle("pb-expanded-mode", isExpanded);
-        drawCropPreview();
+        requestAnimationFrame(() => {
+          drawCropPreview();
+          if (!isExpanded && scrollToCrop && cropCard) {
+            cropCard.scrollIntoView({ behavior: "smooth", block: "center" });
+          }
+        });
       }
 
       function loadImageFile(file) {
@@ -796,20 +822,26 @@
         reader.readAsDataURL(file);
       }
 
-      camBtn.addEventListener("click", () => camInput.click());
-      galBtn.addEventListener("click", () => galInput.click());
+      camBtn.addEventListener("click", () => {
+        camInput.value = "";
+        camInput.click();
+      });
+      galBtn.addEventListener("click", () => {
+        galInput.value = "";
+        galInput.click();
+      });
       camInput.addEventListener("change", e => { if (e.target.files && e.target.files[0]) loadImageFile(e.target.files[0]); });
       galInput.addEventListener("change", e => { if (e.target.files && e.target.files[0]) loadImageFile(e.target.files[0]); });
 
       if (expandUnderBtn) {
         expandUnderBtn.addEventListener("click", function () {
-          setExpandedMode(true);
+          setExpandedMode(true, false);
         });
       }
-      if (shrinkOverlayBtn) {
-        shrinkOverlayBtn.addEventListener("click", function (e) {
+      if (doneOverlayBtn) {
+        doneOverlayBtn.addEventListener("click", function (e) {
           e.stopPropagation();
-          setExpandedMode(false);
+          setExpandedMode(false, true);
         });
       }
 
@@ -836,10 +868,14 @@
 
       if (scrollDownBtn && formSection) {
         scrollDownBtn.addEventListener("click", function () {
-          setExpandedMode(false);
+          setExpandedMode(false, false);
           formSection.scrollIntoView({ behavior: "smooth", block: "start" });
         });
       }
+
+      window.addEventListener("resize", () => {
+        if (loadedImg) drawCropPreview();
+      });
 
       function getTouchDistance(t1, t2) {
         return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
@@ -883,8 +919,8 @@
           setRotate(twistStartDeg + deltaDeg);
         } else if (isDragging && e.touches.length === 1) {
           const rect = stage.getBoundingClientRect();
-          const scaleX = canvas.width / Math.max(1, rect.width);
-          const scaleY = canvas.height / Math.max(1, rect.height);
+          const scaleX = LOGIC_W / Math.max(1, rect.width);
+          const scaleY = LOGIC_H / Math.max(1, rect.height);
           offsetX = startOffsetX + (e.touches[0].clientX - dragStartX) * scaleX;
           offsetY = startOffsetY + (e.touches[0].clientY - dragStartY) * scaleY;
           drawCropPreview();
@@ -920,8 +956,8 @@
       window.addEventListener("mousemove", function (e) {
         if (!mouseDown || !loadedImg) return;
         const rect = stage.getBoundingClientRect();
-        const scaleX = canvas.width / Math.max(1, rect.width);
-        const scaleY = canvas.height / Math.max(1, rect.height);
+        const scaleX = LOGIC_W / Math.max(1, rect.width);
+        const scaleY = LOGIC_H / Math.max(1, rect.height);
         offsetX = startOffsetX + (e.clientX - dragStartX) * scaleX;
         offsetY = startOffsetY + (e.clientY - dragStartY) * scaleY;
         drawCropPreview();
@@ -949,7 +985,7 @@
           return;
         }
         if (!loadedImg) {
-          showStatus("err", "Bitte zuerst ein Bild aufnehmen oder aus der Galerie wählen.");
+          showStatus("err", "Bitte zuerst ein Foto aufnehmen oder wählen.");
           return;
         }
 
@@ -980,7 +1016,7 @@
           });
           const res = await resp.json();
           if (res && res.ok) {
-            setExpandedMode(false);
+            setExpandedMode(false, false);
             form.reset();
             camInput.value = "";
             galInput.value = "";
