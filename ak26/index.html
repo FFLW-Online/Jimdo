@@ -1,1 +1,969 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Adventskalender</title>
+  <style>
+    :root {
+      --bg-top: #dcebf7;
+      --bg-bottom: #f7fafc;
+      --panel: #ffffff;
+      --ink: #162536;
+      --muted: #526377;
+      --accent: #1d6f5f;
+      --glow: rgba(255, 226, 95, 0.72);
+      --border: #cbd5e1;
+      --smoke-opacity: 0.55;
+      --container-max: 1120px;
+    }
 
+    body.theme-abend-lichter {
+      --bg-top: #1b2a4a;
+      --bg-bottom: #334e68;
+      --panel: #f8fafc;
+      --ink: #102a43;
+      --muted: #486581;
+      --accent: #d97706;
+      --glow: rgba(255, 224, 102, 0.78);
+      --border: #9fb3c8;
+      --smoke-opacity: 0.72;
+    }
+
+    body.theme-sonnen-frost {
+      --bg-top: #e0f2fe;
+      --bg-bottom: #fffbeb;
+      --panel: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --glow: rgba(254, 240, 138, 0.75);
+      --border: #bae6fd;
+      --smoke-opacity: 0.45;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+      color: var(--ink);
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 65%, #ffffff 100%);
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: var(--container-max);
+      margin: 0 auto;
+      padding: 1.5rem 1rem 2.5rem;
+      transition: max-width 0.35s ease;
+    }
+
+    body.code-verified .container {
+      max-width: 1360px;
+    }
+
+    header {
+      margin-bottom: 1rem;
+    }
+
+    header.empty-header {
+      margin-bottom: 0;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: clamp(1.35rem, 3vw, 2.1rem);
+      color: var(--ink);
+    }
+
+    body.theme-abend-lichter header h1,
+    body.theme-abend-lichter header p {
+      color: #f0f4f8;
+    }
+
+    header p {
+      margin: 0.25rem 0 0;
+      color: var(--muted);
+      font-size: clamp(0.85rem, 1.5vw, 0.98rem);
+    }
+
+    .stage-box {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      border-radius: 20px;
+      border: 2px solid var(--border);
+      background: #e8f1f8;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.16);
+      user-select: none;
+    }
+
+    .canvas-transform {
+      position: relative;
+      width: 100%;
+    }
+
+    .wimmel-img {
+      width: 100%;
+      height: auto;
+      object-fit: contain;
+      display: block;
+      pointer-events: none;
+    }
+
+    #hotspots-layer {
+      position: absolute;
+      inset: 0;
+    }
+
+    .smoke-puff {
+      position: absolute;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 72%);
+      opacity: 0;
+      pointer-events: none;
+      animation: riseSmoke 4.5s infinite ease-out;
+    }
+
+    .smoke-1 { left: 54.5%; top: 53%; animation-delay: 0s; }
+    .smoke-2 { left: 55.2%; top: 51%; animation-delay: 1.5s; }
+    .smoke-3 { left: 54.8%; top: 49%; animation-delay: 3s; }
+
+    @keyframes riseSmoke {
+      0% { transform: translate(0, 0) scale(0.6); opacity: 0; }
+      25% { opacity: var(--smoke-opacity); }
+      100% { transform: translate(12px, -36px) scale(1.7); opacity: 0; }
+    }
+
+    .hotspot {
+      position: absolute;
+      touch-action: manipulation;
+      transform: translate(-50%, -50%);
+      width: clamp(18px, 2.4vw, 32px);
+      height: clamp(18px, 2.4vw, 32px);
+      border-radius: 50%;
+      border: 1px solid rgba(15, 23, 42, 0.16);
+      background: rgba(255, 255, 255, 0.04);
+      color: #111111;
+      font-weight: 800;
+      font-size: clamp(0.58rem, 1.05vw, 0.88rem);
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.22s ease, box-shadow 0.22s ease, background 0.22s ease, border-color 0.22s ease, opacity 0.22s ease;
+    }
+
+    .hotspot.no-label {
+      color: transparent;
+    }
+
+    .hotspot.locked {
+      opacity: 0.55;
+      border-style: dotted;
+    }
+
+    .hotspot.unlocked:hover,
+    .hotspot.unlocked:focus-visible {
+      transform: translate(-50%, -50%) scale(1.16);
+      background: rgba(255, 232, 110, 0.42);
+      box-shadow: 0 0 12px var(--glow);
+      border-color: rgba(217, 155, 0, 0.7);
+      outline: none;
+    }
+
+    .hotspot.opened {
+      transform: translate(-50%, -58%) rotate(-4deg);
+      border: 1.5px solid rgba(235, 175, 15, 0.85);
+      background: radial-gradient(circle, rgba(255, 245, 165, 0.62) 0%, rgba(255, 212, 65, 0.34) 75%, rgba(255, 195, 30, 0.14) 100%);
+      box-shadow: 0 0 14px 3px rgba(255, 212, 70, 0.65);
+      opacity: 1;
+    }
+
+    .hotspot.opened:hover,
+    .hotspot.opened:focus-visible {
+      transform: translate(-50%, -62%) rotate(-2deg) scale(1.12);
+      background: radial-gradient(circle, rgba(255, 248, 185, 0.75) 0%, rgba(255, 218, 75, 0.44) 75%, rgba(255, 195, 30, 0.18) 100%);
+      box-shadow: 0 0 18px 4px rgba(255, 216, 80, 0.82);
+    }
+
+    .hotspot.opening {
+      animation: knobGlow 0.9s ease-out;
+      background: radial-gradient(circle, rgba(255, 252, 210, 0.9) 0%, rgba(255, 218, 70, 0.55) 70%, rgba(255, 200, 40, 0.2) 100%);
+      box-shadow: 0 0 22px 6px var(--glow);
+      border-color: rgba(230, 165, 10, 0.95);
+      z-index: 15;
+    }
+
+    @keyframes knobGlow {
+      0%   { transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+      40%  { transform: translate(-50%, -58%) scale(1.25) rotate(-7deg); }
+      100% { transform: translate(-50%, -58%) scale(1.04) rotate(-4deg); }
+    }
+
+    .signature-admin-btn {
+      position: absolute;
+      right: 10px;
+      bottom: 8px;
+      z-index: 20;
+      width: clamp(16px, 1.8vw, 22px);
+      height: clamp(16px, 1.8vw, 22px);
+      border-radius: 50%;
+      border: 1px solid rgba(15, 23, 42, 0.25);
+      background: rgba(255, 255, 255, 0.35);
+      color: rgba(15, 23, 42, 0.72);
+      font-size: clamp(0.55rem, 0.9vw, 0.72rem);
+      font-weight: 800;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      opacity: 0.45;
+      transition: opacity 0.2s ease, background 0.2s ease, transform 0.2s ease;
+    }
+
+    .signature-admin-btn:hover {
+      opacity: 0.95;
+      background: rgba(255, 255, 255, 0.85);
+      color: #0f172a;
+      transform: scale(1.1);
+    }
+
+    .footer-code-bar {
+      margin-top: 0.65rem;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 0.75rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+      transition: margin-top 0.25s ease;
+    }
+
+    .code-inline-box {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.25rem 0.5rem;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      transition: border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .code-inline-box.attention {
+      border-color: #dc2626;
+      background-color: rgba(220, 38, 38, 0.12);
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.2);
+    }
+
+    .code-inline-box label {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .code-inline-box.attention label {
+      color: #b91c1c;
+      font-weight: 700;
+    }
+
+    .code-inline-box input {
+      width: 5.5rem;
+      padding: 0.22rem 0.45rem;
+      font-size: 0.78rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--ink);
+    }
+
+    .code-inline-box.attention input {
+      border-color: #dc2626;
+      background: #fff5f5;
+    }
+
+    .code-hint-inline {
+      font-size: 0.76rem;
+      color: #b91c1c;
+      font-weight: 700;
+      display: none;
+    }
+
+    .code-hint-inline.visible {
+      display: inline;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.62);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 60;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--panel);
+      color: var(--ink);
+      border-radius: 20px;
+      max-width: 520px;
+      width: 100%;
+      padding: 1.5rem;
+      position: relative;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.3);
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 0.75rem;
+      right: 0.9rem;
+      border: none;
+      background: #e2e8f0;
+      color: #1e293b;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 1.25rem;
+      cursor: pointer;
+    }
+
+    .modal img.door-thumb {
+      width: 100%;
+      max-height: 210px;
+      object-fit: cover;
+      border-radius: 12px;
+      margin: 0.75rem 0 1rem;
+    }
+
+    .modal-text {
+      line-height: 1.55;
+      margin: 0.5rem 0 1rem;
+    }
+
+    .modal-links {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      margin-top: 1rem;
+    }
+
+    .modal-links a {
+      text-decoration: none;
+      background: var(--accent);
+      color: #fff;
+      padding: 0.7rem 1rem;
+      border-radius: 10px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .modal-links a.secondary {
+      background: #1e293b;
+    }
+
+    .code-input {
+      width: 100%;
+      padding: 0.65rem 0.8rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 1rem;
+      margin: 0.6rem 0;
+    }
+
+    .error-msg {
+      color: #b91c1c;
+      font-size: 0.88rem;
+      font-weight: 700;
+      min-height: 1.2em;
+    }
+
+    .btn {
+      touch-action: manipulation;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 9px;
+      padding: 0.5rem 0.85rem;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header id="page-header">
+      <h1 id="page-title"></h1>
+      <p id="page-subtitle"></p>
+    </header>
+
+    <div id="stage-box" class="stage-box">
+      <div id="canvas-transform" class="canvas-transform">
+        <img
+          id="wimmel-img"
+          class="wimmel-img"
+          src="Adventskalender-Wimmelbild.jpeg"
+          alt="Verschneites Wimmelbild mit Burg, Solar-PV-Dächern und 24 nummerierten Türchen"
+        />
+        <span class="smoke-puff smoke-1"></span>
+        <span class="smoke-puff smoke-2"></span>
+        <span class="smoke-puff smoke-3"></span>
+        <div id="hotspots-layer"></div>
+      </div>
+
+      <button
+        type="button"
+        id="open-admin-gate"
+        class="signature-admin-btn"
+        aria-label="Admin-Bereich"
+        title="Admin-Bereich"
+      >A</button>
+    </div>
+
+    <div id="footer-code-bar" class="footer-code-bar">
+      <div id="code-inline-box" class="code-inline-box">
+        <label for="bottom-code-input">Bitte Code eingeben:</label>
+        <input type="text" id="bottom-code-input" placeholder="" autocomplete="off" />
+        <span id="bottom-code-hint" class="code-hint-inline">Bitte unten einmalig den Code eingeben</span>
+      </div>
+    </div>
+  </div>
+
+  <audio id="secret-audio-player" preload="none" style="display: none;"></audio>
+
+  <div id="code-backdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <button type="button" id="close-code" class="close-btn" aria-label="Schließen">&times;</button>
+      <h2 id="code-heading">Admin-Zugangscode</h2>
+      <p id="code-prompt">Bitte gib den Code für die Master-Seite ein:</p>
+      <input type="text" id="code-input" class="code-input" placeholder="Code eingeben..." autocomplete="off" />
+      <div id="code-error" class="error-msg"></div>
+      <button type="button" id="submit-code" class="btn active" style="width: 100%;">
+        Bestätigen
+      </button>
+    </div>
+  </div>
+
+  <div id="door-backdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <button type="button" id="close-door" class="close-btn" aria-label="Schließen">&times;</button>
+      <h2 id="door-title">Türchen</h2>
+      <p id="door-text" class="modal-text"></p>
+
+      <a id="door-img-link" href="#" target="_blank" rel="noopener">
+        <img id="door-img" class="door-thumb" src="" alt="" />
+      </a>
+
+      <div id="door-links" class="modal-links"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY_DOORS = "wimmel_adventskalender_doors_v1";
+    const STORAGE_KEY_SETTINGS = "wimmel_adventskalender_settings_v1";
+    const STORAGE_KEY_VISITED = "wimmel_adventskalender_visited_v1";
+    const FALLBACK_IMG = "wimmelbild.jpg";
+
+    const DEFAULT_POSITIONS = {
+      1:  { x: 11.5, y: 81.5 },
+      2:  { x: 28.0, y: 86.5 },
+      3:  { x: 38.5, y: 61.5 },
+      4:  { x: 43.0, y: 83.0 },
+      5:  { x: 47.5, y: 69.5 },
+      6:  { x: 35.5, y: 34.5 },
+      7:  { x: 54.0, y: 53.5 },
+      8:  { x: 39.5, y: 40.5 },
+      9:  { x: 61.5, y: 48.0 },
+      10: { x: 65.5, y: 65.0 },
+      11: { x: 73.5, y: 54.5 },
+      12: { x: 52.0, y: 65.5 },
+      13: { x: 23.0, y: 54.0 },
+      14: { x: 16.5, y: 48.5 },
+      15: { x: 58.0, y: 74.0 },
+      16: { x: 51.5, y: 88.0 },
+      17: { x: 68.0, y: 79.5 },
+      18: { x: 84.0, y: 49.5 },
+      19: { x: 85.0, y: 62.5 },
+      20: { x: 89.5, y: 79.5 },
+      21: { x: 75.5, y: 31.0 },
+      22: { x: 14.5, y: 34.5 },
+      23: { x: 56.5, y: 33.5 },
+      24: { x: 51.5, y: 27.5 }
+    };
+
+    function buildDefaultDoors() {
+      const list = [];
+      for (let d = 1; d <= 24; d++) {
+        const dd = String(d).padStart(2, "0");
+        const pos = DEFAULT_POSITIONS[d] || { x: 50, y: 50 };
+        list.push({
+          day: d,
+          date: `2026-12-${dd}`,
+          mode: d % 3 === 0 ? "both" : d % 2 === 0 ? "music" : "text",
+          title: `Türchen ${d}`,
+          text: `Kleine Geschichte und Energiespar-Gedanke rund um Türchen ${d}.`,
+          mp3Href: `audio/lied-${dd}.mp3`,
+          mp3Label: "Musik / MP3 abspielen",
+          img: `bild-${dd}.jpg`,
+          imgHref: `geschichte-${dd}.html`,
+          extraLabel: d % 3 === 0 ? "Zur Geschichte" : "",
+          extraHref: d % 3 === 0 ? `geschichte-${dd}.html` : "",
+          x: pos.x,
+          y: pos.y
+        });
+      }
+      return list;
+    }
+
+    function loadVisitedDays() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_VISITED);
+        const arr = raw ? JSON.parse(raw) : [];
+        return new Set(Array.isArray(arr) ? arr.map(Number) : []);
+      } catch {
+        return new Set();
+      }
+    }
+
+    function markVisitedDay(day) {
+      visitedDays.add(Number(day));
+      try {
+        localStorage.setItem(STORAGE_KEY_VISITED, JSON.stringify([...visitedDays]));
+      } catch {}
+    }
+
+    async function loadKalenderState() {
+      let state = {
+        pageTitle: "",
+        pageSubtitle: "",
+        theme: "wimmel-winter",
+        backgroundImage: "Adventskalender-Wimmelbild.jpeg",
+        code: "earm",
+        codeEnabled: true,
+        adminCode: "Advent@26",
+        showNumbers: true,
+        adminUnlockAll: false,
+        doors: buildDefaultDoors()
+      };
+
+      try {
+        const res = await fetch("./kalender-daten.json", { cache: "no-store" });
+        if (res.ok) {
+          const json = await res.json();
+          if (typeof json.pageTitle === "string") state.pageTitle = json.pageTitle;
+          if (typeof json.pageSubtitle === "string") state.pageSubtitle = json.pageSubtitle;
+          if (json.theme) state.theme = json.theme;
+          if (json.backgroundImage) state.backgroundImage = json.backgroundImage;
+          if (typeof json.code === "string") state.code = json.code;
+          if (typeof json.codeEnabled === "boolean") state.codeEnabled = json.codeEnabled;
+          if (json.adminCode) state.adminCode = json.adminCode;
+          if (typeof json.showNumbers === "boolean") state.showNumbers = json.showNumbers;
+          if (typeof json.adminUnlockAll === "boolean") state.adminUnlockAll = json.adminUnlockAll;
+          if (typeof json.testModeAllDoors === "boolean") state.adminUnlockAll = json.testModeAllDoors;
+          if (Array.isArray(json.doors)) {
+            state.doors = state.doors.map((def) => {
+              const found = json.doors.find((x) => Number(x.day) === Number(def.day));
+              if (!found) return def;
+              const merged = { ...def, ...found };
+              if (!merged.date || typeof merged.date !== "string" || !merged.date.trim()) {
+                merged.date = def.date;
+              }
+              return merged;
+            });
+          }
+        }
+      } catch {}
+
+      try {
+        const rawSettings = localStorage.getItem(STORAGE_KEY_SETTINGS);
+        if (rawSettings) {
+          const parsed = JSON.parse(rawSettings);
+          if (typeof parsed.pageTitle === "string") state.pageTitle = parsed.pageTitle;
+          if (typeof parsed.pageSubtitle === "string") state.pageSubtitle = parsed.pageSubtitle;
+          if (parsed.theme) state.theme = parsed.theme;
+          if (parsed.backgroundImage) state.backgroundImage = parsed.backgroundImage;
+          if (typeof parsed.code === "string") state.code = parsed.code;
+          if (typeof parsed.codeEnabled === "boolean") state.codeEnabled = parsed.codeEnabled;
+          if (parsed.adminCode) state.adminCode = parsed.adminCode;
+          if (typeof parsed.showNumbers === "boolean") state.showNumbers = parsed.showNumbers;
+          if (typeof parsed.adminUnlockAll === "boolean") state.adminUnlockAll = parsed.adminUnlockAll;
+          if (typeof parsed.testModeAllDoors === "boolean") state.adminUnlockAll = parsed.testModeAllDoors;
+        }
+        const rawDoors = localStorage.getItem(STORAGE_KEY_DOORS);
+        if (rawDoors) {
+          const parsedDoors = JSON.parse(rawDoors);
+          state.doors = state.doors.map((def) => {
+            const found = parsedDoors.find((x) => Number(x.day) === Number(def.day));
+            if (!found) return def;
+            const merged = { ...def, ...found };
+            if (!merged.date || typeof merged.date !== "string" || !merged.date.trim()) {
+              merged.date = def.date;
+            }
+            return merged;
+          });
+        }
+      } catch {}
+
+      return state;
+    }
+
+    function isUnlocked(dateStr) {
+      if (state && state.adminUnlockAll === true) return true;
+      if (!dateStr || typeof dateStr !== "string") return false;
+      const parts = dateStr.trim().split("-").map(Number);
+      if (parts.length !== 3 || parts.some(Number.isNaN)) return false;
+      const [y, m, d] = parts;
+      const unlockAt = new Date(y, m - 1, d, 0, 0, 0, 0);
+      return new Date() >= unlockAt;
+    }
+
+    let state = null;
+    let visitedDays = loadVisitedDays();
+    let codeUnlockedInSession = false;
+
+    const secretAudio = document.getElementById("secret-audio-player");
+    const bottomCodeInput = document.getElementById("bottom-code-input");
+    const bottomCodeHint = document.getElementById("bottom-code-hint");
+    const codeInlineBox = document.getElementById("code-inline-box");
+    const wimmelImg = document.getElementById("wimmel-img");
+    const stageBox = document.getElementById("stage-box");
+
+    function applyHeaderContent() {
+      const titleText = (state.pageTitle || "").trim();
+      const subtitleText = (state.pageSubtitle || "").trim();
+      const h1 = document.getElementById("page-title");
+      const p = document.getElementById("page-subtitle");
+      const header = document.getElementById("page-header");
+
+      h1.textContent = titleText;
+      h1.style.display = titleText ? "block" : "none";
+
+      p.textContent = subtitleText;
+      p.style.display = subtitleText ? "block" : "none";
+
+      header.classList.toggle("empty-header", !titleText && !subtitleText);
+      document.title = titleText || "Adventskalender";
+    }
+
+    function isDoorCodeSatisfied() {
+      if (!state) return true;
+      if (state.codeEnabled !== true) return true;
+      if (!state.code || !String(state.code).trim()) return true;
+      return codeUnlockedInSession === true;
+    }
+
+    function updateExpandedStageLayout() {
+      const expanded = codeUnlockedInSession || !state.codeEnabled || !state.code;
+      document.body.classList.toggle("code-verified", expanded);
+    }
+
+    function applyCodeBarState() {
+      const codeRequired = Boolean(state && state.codeEnabled === true && state.code && String(state.code).trim());
+      if (!codeRequired || codeUnlockedInSession) {
+        codeInlineBox.style.display = "none";
+        codeInlineBox.classList.remove("attention");
+        bottomCodeHint.classList.remove("visible");
+        updateExpandedStageLayout();
+        return;
+      }
+      codeInlineBox.style.display = "inline-flex";
+      updateExpandedStageLayout();
+    }
+
+    function promptCodeAttention() {
+      const codeRequired = Boolean(state && state.codeEnabled === true && state.code && String(state.code).trim());
+      if (!codeRequired || codeUnlockedInSession) return;
+      codeInlineBox.style.display = "inline-flex";
+      codeInlineBox.classList.add("attention");
+      bottomCodeHint.classList.add("visible");
+      codeInlineBox.scrollIntoView({ behavior: "smooth", block: "center" });
+      bottomCodeInput.focus();
+    }
+
+    const DOOR_CODE_SESSION_KEY = "wimmel_adventskalender_door_code_ok_v1";
+
+    function checkBottomCodeValue() {
+      if (!state || !state.codeEnabled || !state.code) return;
+      const entered = bottomCodeInput.value.trim();
+      if (entered === state.code) {
+        codeUnlockedInSession = true;
+        try {
+          sessionStorage.setItem(DOOR_CODE_SESSION_KEY, state.code);
+        } catch {}
+        applyCodeBarState();
+      }
+    }
+
+    bottomCodeInput.addEventListener("input", checkBottomCodeValue);
+    bottomCodeInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        checkBottomCodeValue();
+      }
+    });
+
+    function playSecretAudio(mp3Url) {
+      if (!mp3Url) return;
+      secretAudio.src = mp3Url;
+      secretAudio.play().catch(() => {});
+    }
+
+    function toggleAudioPauseResume() {
+      if (!secretAudio.src) return;
+      if (!secretAudio.paused) {
+        secretAudio.pause();
+      } else if (secretAudio.ended) {
+        secretAudio.currentTime = 0;
+        secretAudio.play().catch(() => {});
+      } else {
+        secretAudio.play().catch(() => {});
+      }
+    }
+
+    stageBox.addEventListener("click", (e) => {
+      if (e.target.closest(".hotspot") || e.target.closest("#open-admin-gate")) return;
+      toggleAudioPauseResume();
+    });
+
+    document.body.addEventListener("click", (e) => {
+      if (
+        e.target.closest("#stage-box") ||
+        e.target.closest(".modal") ||
+        e.target.closest("#code-inline-box") ||
+        e.target.closest("input") ||
+        e.target.closest("button") ||
+        e.target.closest("a")
+      ) {
+        return;
+      }
+      toggleAudioPauseResume();
+    });
+
+    wimmelImg.addEventListener("error", () => {
+      if (!wimmelImg.src.endsWith(FALLBACK_IMG)) {
+        wimmelImg.src = FALLBACK_IMG;
+      }
+    });
+
+    function applyTheme(themeName) {
+      document.body.classList.remove("theme-wimmel-winter", "theme-abend-lichter", "theme-sonnen-frost");
+      document.body.classList.add(`theme-${themeName || "wimmel-winter"}`);
+    }
+
+    function renderHotspots() {
+      const layer = document.getElementById("hotspots-layer");
+      layer.innerHTML = "";
+
+      state.doors.forEach((door) => {
+        const openNow = isUnlocked(door.date);
+        const alreadyOpened = visitedDays.has(Number(door.day));
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = [
+          "hotspot",
+          openNow ? "unlocked" : "locked",
+          alreadyOpened ? "opened" : "",
+          state.showNumbers ? "" : "no-label"
+        ].filter(Boolean).join(" ");
+        btn.style.left = `${door.x}%`;
+        btn.style.top = `${door.y}%`;
+        btn.textContent = door.day;
+
+        const dateLabel = new Date(`${door.date}T00:00:00`).toLocaleDateString("de-DE", {
+          day: "2-digit",
+          month: "2-digit"
+        });
+        btn.title = openNow
+          ? `Türchen ${door.day}`
+          : `Türchen ${door.day} (ab ${dateLabel})`;
+
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (!openNow) {
+            return;
+          }
+          if (!isDoorCodeSatisfied()) {
+            promptCodeAttention();
+            return;
+          }
+          triggerDoorOpen(door, btn);
+        });
+
+        layer.appendChild(btn);
+      });
+    }
+
+    function executeDoorAction(door) {
+      markVisitedDay(door.day);
+      renderHotspots();
+
+      const showText = door.mode === "text" || door.mode === "both";
+      const showMusic = door.mode === "music" || door.mode === "both";
+
+      if (showMusic && door.mp3Href) {
+        playSecretAudio(door.mp3Href);
+      }
+      if (showText) {
+        showDoorModal(door);
+      }
+    }
+
+    function triggerDoorOpen(door, btnEl) {
+      const alreadyOpened = visitedDays.has(Number(door.day));
+      if (alreadyOpened) {
+        executeDoorAction(door);
+        return;
+      }
+
+      btnEl.classList.add("opening");
+      setTimeout(() => {
+        btnEl.classList.remove("opening");
+        executeDoorAction(door);
+      }, 450);
+    }
+
+    function showDoorModal(door) {
+      document.getElementById("door-title").textContent = door.title;
+
+      const textEl = document.getElementById("door-text");
+      if (door.text) {
+        textEl.textContent = door.text;
+        textEl.style.display = "block";
+      } else {
+        textEl.textContent = "";
+        textEl.style.display = "none";
+      }
+
+      const img = document.getElementById("door-img");
+      const imgLink = document.getElementById("door-img-link");
+      if (door.img) {
+        img.src = door.img;
+        img.alt = door.title;
+        img.style.display = "block";
+        imgLink.href = door.imgHref || door.extraHref || "#";
+        imgLink.style.display = "block";
+      } else {
+        img.style.display = "none";
+        imgLink.style.display = "none";
+      }
+
+      const linksContainer = document.getElementById("door-links");
+      linksContainer.innerHTML = "";
+
+      if (door.extraLabel && door.extraHref) {
+        const aExtra = document.createElement("a");
+        aExtra.href = door.extraHref;
+        aExtra.textContent = door.extraLabel;
+        aExtra.target = "_blank";
+        aExtra.rel = "noopener";
+        aExtra.classList.add("secondary");
+        linksContainer.appendChild(aExtra);
+      }
+
+      document.getElementById("door-backdrop").classList.add("show");
+    }
+
+    const ADMIN_AUTH_KEY = "wimmel_adventskalender_admin_auth_v1";
+
+    function openAdminTab() {
+      const adminWin = window.open("Admin04.html", "_blank", "noopener");
+      if (adminWin) {
+        adminWin.focus();
+      }
+    }
+
+    document.getElementById("open-admin-gate").addEventListener("click", (e) => {
+      e.stopPropagation();
+      try {
+        if (sessionStorage.getItem(ADMIN_AUTH_KEY) === "1") {
+          openAdminTab();
+          return;
+        }
+      } catch {}
+      document.getElementById("code-input").value = "";
+      document.getElementById("code-error").textContent = "";
+      document.getElementById("code-backdrop").classList.add("show");
+      document.getElementById("code-input").focus();
+    });
+
+    document.getElementById("submit-code").addEventListener("click", () => {
+      const entered = document.getElementById("code-input").value.trim();
+      if (entered === (state.adminCode || "Advent@26")) {
+        try {
+          sessionStorage.setItem(ADMIN_AUTH_KEY, "1");
+        } catch {}
+        document.getElementById("code-backdrop").classList.remove("show");
+        openAdminTab();
+      } else {
+        document.getElementById("code-error").textContent = "Der Admin-Code stimmt nicht.";
+      }
+    });
+
+    document.getElementById("code-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        document.getElementById("submit-code").click();
+      }
+    });
+
+    document.getElementById("close-code").addEventListener("click", () => {
+      document.getElementById("code-backdrop").classList.remove("show");
+    });
+
+    document.getElementById("close-door").addEventListener("click", () => {
+      document.getElementById("door-backdrop").classList.remove("show");
+    });
+
+    async function refreshCalendarFromSavedState() {
+      const nextState = await loadKalenderState();
+      state = nextState;
+      try {
+        if (state.codeEnabled && state.code && sessionStorage.getItem(DOOR_CODE_SESSION_KEY) === state.code) {
+          codeUnlockedInSession = true;
+        }
+      } catch {}
+      if (state.backgroundImage) {
+        wimmelImg.src = state.backgroundImage;
+      }
+      applyTheme(state.theme);
+      applyHeaderContent();
+      applyCodeBarState();
+      renderHotspots();
+    }
+
+    window.addEventListener("storage", (e) => {
+      if (e.key === STORAGE_KEY_SETTINGS || e.key === STORAGE_KEY_DOORS) {
+        refreshCalendarFromSavedState();
+      }
+    });
+
+    window.addEventListener("focus", () => {
+      refreshCalendarFromSavedState();
+    });
+
+    (async () => {
+      await refreshCalendarFromSavedState();
+    })();
+  </script>
+</body>
+</html>
