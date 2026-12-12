@@ -281,12 +281,14 @@ button:active:not(:disabled),
   }
 
   .global-flag-bar {
-    position: sticky;
+    position: fixed;
     top: 0;
-    z-index: 900;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 950;
     max-width: 1280px;
     width: 94%;
-    margin: 0 auto;
+    margin: 0;
     background-color: #ffffff;
     border-radius: 0 0 8px 8px;
     box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);

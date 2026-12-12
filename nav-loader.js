@@ -1493,11 +1493,21 @@ window.fflwRenderSupermasterLeftMenu = async function () {
     const st = document.createElement("style");
     st.id = "fflw-sm-menu-style";
     st.textContent = `
+      #fflw-supermaster-menu-item {
+        margin-bottom: 10px;
+        padding-bottom: 10px;
+        border-bottom: 3px solid #ffd700;
+      }
       #fflw-supermaster-menu-item > details > summary {
         background-color: #004080;
-        color: #ffffff;
+        color: #ff3b30;
         font-weight: 700;
         cursor: pointer;
+      }
+      #fflw-supermaster-menu-item > details > summary:hover,
+      #fflw-supermaster-menu-item > details > summary:focus-visible {
+        background-color: #004080;
+        color: #ffd700;
       }
       #fflw-supermaster-menu-item ul {
         list-style: none;
@@ -1507,10 +1517,17 @@ window.fflwRenderSupermasterLeftMenu = async function () {
       #fflw-supermaster-menu-item ul li a,
       #fflw-supermaster-menu-item ul li button.fflw-sm-plain-action {
         background-color: #004080;
-        color: #ffffff;
-        font-weight: 600;
+        color: #ff3b30 !important;
+        font-weight: 700;
         text-decoration: none;
         display: block;
+      }
+      #fflw-supermaster-menu-item ul li a:hover,
+      #fflw-supermaster-menu-item ul li a:focus-visible,
+      #fflw-supermaster-menu-item ul li button.fflw-sm-plain-action:hover,
+      #fflw-supermaster-menu-item ul li button.fflw-sm-plain-action:focus-visible {
+        background-color: #004080;
+        color: #ffd700 !important;
       }
       #fflw-supermaster-menu-item button.fflw-sm-plain-action {
         border: none;

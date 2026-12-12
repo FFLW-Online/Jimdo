@@ -131,6 +131,27 @@
       flex-shrink: 1;
     }
     .pb-stage:active { cursor: grabbing; }
+    .pb-lens-badge {
+      display: none;
+      position: absolute;
+      right: 8px;
+      top: 8px;
+      z-index: 4;
+      background: rgba(15, 23, 42, 0.78);
+      color: #ffffff;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .pb-stage:hover .pb-lens-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+    }
     .pb-stage-canvas {
       width: 100%;
       height: 100%;
@@ -489,6 +510,7 @@
                 <div class="pb-stage" id="pb-stage" title="Ein Finger schieben, zwei Finger zoomen und drehen">
                   <canvas id="pb-stage-canvas" width="300" height="400" class="pb-stage-canvas"></canvas>
                   <div class="pb-guide-oval" aria-hidden="true"></div>
+                  <div id="pb-lens-badge" class="pb-lens-badge" aria-hidden="true">🔍+ / − Rad</div>
                   <button type="button" id="pb-done-overlay-btn" class="pb-done-overlay-btn" aria-label="Ausschnitt übernehmen" title="Ausschnitt übernehmen">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                       <polyline points="20 6 9 17 4 12"></polyline>
@@ -562,7 +584,7 @@
               <input type="text" id="pb-name" class="pb-input" autocomplete="name" placeholder="Vor- und Nachname" required>
             </div>
             <div>
-              <label class="pb-label" for="pb-whatsapp">WhatsApp (optional – für Rückfragen)</label>
+              <label class="pb-label" for="pb-whatsapp">WhatsApp (optional – oder z. B. 123 eintragen, falls nicht gewünscht)</label>
               <input type="tel" id="pb-whatsapp" class="pb-input" inputmode="tel" autocomplete="tel" placeholder="z. B. +49 170 1234567">
             </div>
           </div>
@@ -962,6 +984,17 @@
         mouseDown = false;
         updateEstimate();
       });
+
+      const lensBadge = document.getElementById("pb-lens-badge");
+      stage.addEventListener("wheel", function (e) {
+        if (!loadedImg) return;
+        e.preventDefault();
+        const step = e.deltaY < 0 ? 12 : -12;
+        setZoom(zoomPct + step);
+        if (lensBadge) {
+          lensBadge.textContent = `🔍 ${zoomPct}% (+/− Rad)`;
+        }
+      }, { passive: false });
 
       form.addEventListener("submit", async function (e) {
         e.preventDefault();
