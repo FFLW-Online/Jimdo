@@ -125,32 +125,6 @@
       background: #e6eff8;
       color: #003366;
     }
-    @keyframes paSpin {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(360deg); }
-    }
-    .pa-spinner {
-      display: inline-block;
-      width: 16px;
-      height: 16px;
-      border: 2.5px solid rgba(0, 64, 128, 0.25);
-      border-top-color: #004080;
-      border-radius: 50%;
-      animation: paSpin 0.85s linear infinite;
-      vertical-align: -3px;
-      margin-right: 6px;
-    }
-    .pa-save-feedback {
-      margin-top: 8px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: #166534;
-      background: #dcfce7;
-      border: 1px solid #86efac;
-      border-radius: 6px;
-      padding: 6px 10px;
-      display: none;
-    }
     @media print {
       .site-header, .side-nav, .legal-footer, .no-print { display: none !important; }
       .layout { display: block !important; }
@@ -275,7 +249,6 @@
                 <button type="button" id="pa-save-crop-btn" class="pa-btn pa-btn-green" style="padding:6px 11px; font-size:0.82rem;">Ausschnitt (mm) speichern</button>
                 <button type="button" id="pa-save-orig-btn" class="pa-btn" style="padding:6px 11px; font-size:0.82rem;">Original speichern</button>
               </div>
-              <div id="pa-crop-feedback" class="pa-save-feedback" role="status" aria-live="polite"></div>
             </div>
           </div>
         </section>
@@ -293,7 +266,6 @@
           <div class="pa-preview-box">
             <img id="pa-preview-img" class="pa-preview-img" alt="Fotopapier-Vorschau">
             <div id="pa-preview-caption" class="no-print" style="margin-top:8px; font-size:0.85rem; color:#475569;"></div>
-            <div id="pa-sheet-feedback" class="pa-save-feedback no-print" role="status" aria-live="polite"></div>
           </div>
         </section>
 
@@ -983,7 +955,6 @@
             const url = c.toDataURL("image/jpeg", 0.9);
             const base = String(item.name || "foto").trim().replace(/[^a-zA-Z0-9äöüßÄÖÜ_-]+/g, "_");
             triggerDataUrlDownload(url, `Gewaehlter_Ausschnitt_${base}.jpg`);
-            showActionFeedback(cropFeedbackEl, "✓ Gewählter Ausschnitt gespeichert.");
           };
           const src = item.photoDataUrl || item.bildUrl || "";
           if (!src) return;
@@ -1023,12 +994,11 @@
                 jpegBase64: base64
               })
             });
-            showActionFeedback(sheetFeedbackEl, "✓ JPEG heruntergeladen und im Protokoll vermerkt.");
             const res = await resp.json();
             if (res && res.ok && res.item) {
               savedPostcards.unshift(res.item);
               renderSavedPostcards();
-              showActionFeedback(sheetFeedbackEl, "✓ Postkarte / Druckbogen digital gespeichert (unten wieder aufrufbar).");
+              window.alert("Postkarte / Druckbogen wurde digital gespeichert und ist unten wieder aufrufbar.");
             } else {
               window.alert((res && res.error) ? res.error : "Speichern der Postkarte fehlgeschlagen.");
             }
@@ -1045,45 +1015,17 @@
         reloadPostcardsBtn.addEventListener("click", () => loadSavedPostcards());
       }
 
-const cropFeedbackEl = document.getElementById("pa-crop-feedback");
-      const sheetFeedbackEl = document.getElementById("pa-sheet-feedback");
-      function showActionFeedback(el, text) {
-        if (!el) return;
-        el.textContent = text;
-        el.style.display = "block";
-        clearTimeout(el._paTimer);
-        el._paTimer = setTimeout(() => { el.style.display = "none"; }, 3500);
-      }
-
-      function getEffectiveAccessCode(codeRaw) {
-        const direct = String(codeRaw || "").trim();
-        if (direct) return direct;
-        const smObj = (window.FFLW_SupermasterDevice && typeof window.FFLW_SupermasterDevice.get === "function")
-          ? window.FFLW_SupermasterDevice.get()
-          : null;
-        if (smObj && smObj.active && smObj.code) return String(smObj.code).trim();
-        if (window.FFLW_SupermasterDevice && typeof window.FFLW_SupermasterDevice.isActive === "function" && window.FFLW_SupermasterDevice.isActive()) {
-          return window.FFLW_GLOBAL_MASTER_CODE || "FFLW99";
-        }
-        try {
-          const sCode = sessionStorage.getItem("fflw_master_session_code") || "";
-          if (sCode.trim()) return sCode.trim();
-        } catch (e) {}
-        return "";
-      }
-
-      async function loadFotos(codeRaw, forceRefresh = false) {
-        const code = getEffectiveAccessCode(codeRaw);
+async function loadFotos(codeRaw, forceRefresh = false) {
+        const code = String(codeRaw || "").trim();
         if (!code) {
-          loginMsg.style.color = "#b91c1c";
           loginMsg.textContent = "Bitte Team- oder Supermaster-Code eingeben.";
           return;
         }
         loginMsg.style.color = "#004080";
-        loginMsg.innerHTML = '<span class="pa-spinner" aria-hidden="true"></span>Anmeldung &amp; Fotos werden geladen …';
+        loginMsg.textContent = "Lade Fotos …";
 
         try {
-          const url = `${WEB_APP_URL}?action=getPassbilder&code=${encodeURIComponent(code)}${forceRefresh ? "&refresh=1" : ""}&t=${Date.now()}`;
+          const url = `${WEB_APP_URL}?action=getFotos&code=${encodeURIComponent(code)}${forceRefresh ? "&refresh=1" : ""}&t=${Date.now()}`;
           const resp = await fetch(url, { method: "GET", redirect: "follow" });
           const data = await resp.json();
           if (!data || !data.ok) {
@@ -1102,9 +1044,6 @@ const cropFeedbackEl = document.getElementById("pa-crop-feedback");
           workspace.style.display = "block";
           renderDownloadLog();
           renderItemsList();
-          if (typeof loadSavedPostcards === "function") {
-            loadSavedPostcards();
-          }
         } catch (err) {
           loginMsg.style.color = "#b91c1c";
           loginMsg.textContent = "Fehler beim Laden der Fotos.";
@@ -1177,51 +1116,6 @@ const cropFeedbackEl = document.getElementById("pa-crop-feedback");
         renderDownloadLog();
       });
 
-      const saveCropMmBtn = document.getElementById("pa-save-crop-btn");
-      if (saveCropMmBtn) {
-        saveCropMmBtn.addEventListener("click", () => {
-          const item = allItems.find(x => x.id === activeEditId);
-          if (!item) return;
-          const { wMm, hMm } = getMmSize();
-          const c = document.createElement("canvas");
-          c.width = Math.max(150, Math.round(wMm * 8));
-          c.height = Math.max(200, Math.round(hMm * 8));
-          const cctx = c.getContext("2d");
-          cctx.fillStyle = "#ffffff";
-          cctx.fillRect(0, 0, c.width, c.height);
-          const finishSaveMm = (imgObj) => {
-            if (imgObj && typeof drawAdjustedImageOnContext === "function") {
-              drawAdjustedImageOnContext(cctx, imgObj, 0, 0, c.width, c.height, getAdj(item.id), cropCanvas.width);
-            }
-            const url = c.toDataURL("image/jpeg", 0.9);
-            const base = String(item.name || "foto").trim().replace(/[^a-zA-Z0-9äöüßÄÖÜ_-]+/g, "_");
-            triggerDataUrlDownload(url, `Ausschnitt_${wMm}x${hMm}mm_${base}.jpg`);
-            showActionFeedback(cropFeedbackEl, `✓ Ausschnitt (${wMm}×${hMm} mm) gespeichert.`);
-          };
-          const src = item.photoDataUrl || item.bildUrl || "";
-          if (!src) return;
-          if (activeEditImg && activeEditImg.datasetSrc === src) finishSaveMm(activeEditImg);
-          else {
-            const im = new Image();
-            im.onload = () => { im.datasetSrc = src; activeEditImg = im; finishSaveMm(im); };
-            im.src = src;
-          }
-        });
-      }
-
-      const saveOrigBtn = document.getElementById("pa-save-orig-btn");
-      if (saveOrigBtn) {
-        saveOrigBtn.addEventListener("click", () => {
-          const item = allItems.find(x => x.id === activeEditId);
-          if (!item) return;
-          const src = item.photoDataUrl || item.bildUrl || "";
-          if (!src) return;
-          const base = String(item.name || "foto").trim().replace(/[^a-zA-Z0-9äöüßÄÖÜ_-]+/g, "_");
-          triggerDataUrlDownload(src, `Original_${base}.jpg`);
-          showActionFeedback(cropFeedbackEl, "✓ Original gespeichert.");
-        });
-      }
-
       const autoCode = (window.FFLW_SupermasterDevice && window.FFLW_SupermasterDevice.getCode())
         || sessionStorage.getItem("fflw_master_session_code")
         || "";
@@ -1229,6 +1123,72 @@ const cropFeedbackEl = document.getElementById("pa-crop-feedback");
         loadFotos(autoCode, false);
       }
     });
-  </script>
+  
+      window.addEventListener("click", function (ev) {
+        const btn = ev.target && ev.target.closest ? ev.target.closest("button, a") : null;
+        if (!btn) return;
+        const txt = (btn.textContent || "").trim().toLowerCase();
+        const isDeleteBtn =
+          btn.id === "pa-delete-photo-btn" ||
+          btn.dataset.action === "delete-photo" ||
+          btn.classList.contains("pa-delete-btn") ||
+          txt === "löschen" ||
+          txt === "foto löschen" ||
+          txt.includes("löschen");
+        if (!isDeleteBtn) return;
+
+        const card = btn.closest("[data-photo-id], [data-id], .pa-item, .pa-card, .pa-photo-card, tr, li");
+        const itemId =
+          btn.dataset.photoId ||
+          btn.dataset.id ||
+          (card && (card.dataset.photoId || card.dataset.id)) ||
+          activeEditId ||
+          "";
+        if (!itemId && (!Array.isArray(allItems) || !allItems.length)) return;
+
+        const targetItem = allItems.find(x => String(x.id) === String(itemId)) || allItems.find(x => String(x.id) === String(activeEditId));
+        const realId = targetItem ? targetItem.id : itemId;
+        const realBildFileId = targetItem ? (targetItem.bildFileId || "") : "";
+
+        if (realId) {
+          allItems = (allItems || []).filter(x => String(x.id) !== String(realId));
+          if (selectedIds && typeof selectedIds.delete === "function") {
+            selectedIds.delete(realId);
+          }
+          if (String(activeEditId) === String(realId)) {
+            activeEditId = allItems.length ? allItems[0].id : null;
+          }
+        }
+        if (card && card.parentNode) {
+          try { card.parentNode.removeChild(card); } catch (e) {}
+        }
+        if (typeof renderItemsList === "function") {
+          try { renderItemsList(); } catch (e) {}
+        }
+        if (typeof renderPreviewSheet === "function") {
+          try { renderPreviewSheet(); } catch (e) {}
+        }
+        if (typeof showActionFeedback === "function") {
+          showActionFeedback(cropFeedbackEl, "✓ Foto entfernt – wird dauerhaft gelöscht …");
+        }
+
+        const codeToUse = getEffectiveAccessCode(activeCode);
+        if (realId || realBildFileId) {
+          fetch(WEB_APP_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              action: "deletePassbild",
+              code: codeToUse,
+              masterCode: codeToUse,
+              id: realId,
+              bildFileId: realBildFileId
+            })
+          }).catch(() => {});
+        }
+      }, true);
+
+</script>
 </body>
 </html>

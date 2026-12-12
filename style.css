@@ -281,14 +281,12 @@ button:active:not(:disabled),
   }
 
   .global-flag-bar {
-    position: fixed;
+    position: sticky;
     top: 0;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 950;
+    z-index: 900;
     max-width: 1280px;
     width: 94%;
-    margin: 0;
+    margin: 0 auto;
     background-color: #ffffff;
     border-radius: 0 0 8px 8px;
     box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
@@ -795,4 +793,49 @@ body { top: 0 !important; }
   white-space: nowrap;
   flex-shrink: 0;
   vertical-align: middle;
+}
+
+
+/* ==========================================================================
+   FLAGGENLEISTE UNTER DEM LOGO: MITSCROLLEN & BEI TOP: 0 STICKY BLEIBEN
+   ========================================================================== */
+.site-header {
+  position: static !important;
+  z-index: auto !important;
+}
+
+.global-flag-bar {
+  position: sticky !important;
+  top: 0 !important;
+  left: auto !important;
+  right: auto !important;
+  transform: none !important;
+  z-index: 950 !important;
+  width: 100% !important;
+  max-width: 1280px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  background-color: #ffffff;
+}
+
+@media (min-width: 768px) {
+  .site-header {
+    position: static !important;
+    border-bottom: none;
+    box-shadow: none;
+  }
+
+  .global-flag-bar {
+    position: sticky !important;
+    top: 0 !important;
+    left: auto !important;
+    transform: none !important;
+    z-index: 950 !important;
+    max-width: 1280px !important;
+    width: 94% !important;
+    margin: 0 auto !important;
+    background-color: #ffffff;
+    border-radius: 0 0 8px 8px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
+  }
 }
