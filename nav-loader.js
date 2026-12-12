@@ -549,11 +549,10 @@ function renderGlobalFlagBar(currentPage, flaggenStil) {
   const siteHeader = document.querySelector(".site-header");
   if (!siteHeader) return;
 
-  const existing = document.querySelector(".global-flag-bar");
+  const existing = siteHeader.querySelector(".global-flag-bar");
   if (existing) existing.remove();
 
   if (currentPage === "fflw-international.html" || flaggenStil === "OFF") {
-    updateStickyHeaderOffset();
     return;
   }
 
@@ -580,27 +579,11 @@ function renderGlobalFlagBar(currentPage, flaggenStil) {
     </div>
     <span class="global-flag-hand" aria-hidden="true">${getFflwTapHandSvg("right", stil)}</span>
   `;
-
-  if (window.matchMedia("(min-width: 768px)").matches) {
-    siteHeader.insertAdjacentElement("afterend", flagBar);
-  } else {
-    siteHeader.appendChild(flagBar);
-  }
-
-  updateStickyHeaderOffset();
+  siteHeader.appendChild(flagBar);
 }
 
 function updateStickyHeaderOffset() {
-  const isDesktop = window.matchMedia("(min-width: 768px)").matches;
-  const flagBar = document.querySelector(".global-flag-bar");
   const siteHeader = document.querySelector(".site-header");
-
-  if (isDesktop) {
-    const h = flagBar ? flagBar.offsetHeight : 0;
-    document.documentElement.style.setProperty("--header-offset", `${h + 12}px`);
-    return;
-  }
-
   if (!siteHeader) return;
   const h = siteHeader.offsetHeight;
   if (h > 0) {
@@ -1556,8 +1539,8 @@ window.fflwRenderSupermasterLeftMenu = async function () {
   const extraPages = [
     { file: "konto-anlegen.html", title: "Eigenes Konto (Basic)" },
     { file: "konto-erweitert.html", title: "Konto erweitert (Möbel & Wohnen)" },
-    { file: "passbild-auswertung.html", title: "Passbild-Auswertung" },
-    { file: "passbild-upload.html", title: "Passbild-Upload" },
+    { file: "foto-auswertung.html", title: "Passbild-Auswertung" },
+    { file: "foto-upload.html", title: "Passbild-Upload" },
     { file: "master.html", title: "Master-Cockpit" },
     { file: "unterlagen.html", title: "Unterlagen" }
   ];
