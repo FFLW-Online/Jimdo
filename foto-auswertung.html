@@ -207,7 +207,7 @@
             <div>
               <label for="pa-name-mode" style="display:block; font-weight:700; font-size:0.88rem; color:#003366; margin-bottom:4px;">Namensanzeige (Info)</label>
               <select id="pa-name-mode" class="pa-select">
-                <option value="full_auto">Vollständiger Name (bei langen Namen automatisch kleiner)</option>
+                <option value="full_auto">Vollständiger Name (bei langen Namen automatisch kleiner) · Kurzform Ja</option>
                 <option value="short">Kurzform (Vorname-Initial + Nachname)</option>
                 <option value="none">Ohne Namen</option>
               </select>
@@ -667,6 +667,49 @@
         drawSlot(0);
       }
 
+      
+      async function deletePassbildItem(itemId) {
+        const idStr = String(itemId || "").trim();
+        if (!idStr) return;
+        const target = (Array.isArray(allItems) ? allItems : []).find(x => String(x.id) === idStr);
+        const bildFileId = target ? (target.bildFileId || "") : "";
+
+        // 1) Sofort im UI entfernen, damit das Foto unmittelbar verschwindet
+        allItems = (Array.isArray(allItems) ? allItems : []).filter(x => String(x.id) !== idStr);
+        if (selectedIds && typeof selectedIds.delete === "function") {
+          selectedIds.delete(idStr);
+        }
+        if (String(activeEditId) === idStr) {
+          activeEditId = allItems.length ? allItems[0].id : null;
+          activeEditImg = null;
+        }
+        if (typeof renderItemsList === "function") {
+          renderItemsList();
+        } else if (typeof renderSheetCanvas === "function") {
+          renderSheetCanvas();
+        }
+        if (typeof renderSavedPostcards === "function") {
+          try { renderSavedPostcards(); } catch (e) {}
+        }
+
+        // 2) Dauerhaft im Backend löschen
+        try {
+          await fetch(WEB_APP_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              action: "deletePassbild",
+              code: activeCode,
+              masterCode: activeCode,
+              id: idStr,
+              bildFileId: bildFileId
+            })
+          });
+        } catch (err) {}
+      }
+
+
       function renderItemsList() {
         if (!allItems.length) {
           itemsContainer.innerHTML = '<p style="color:#475569;">Noch keine Fotos hochgeladen.</p>';
@@ -1025,7 +1068,7 @@ async function loadFotos(codeRaw, forceRefresh = false) {
         loginMsg.textContent = "Lade Fotos …";
 
         try {
-          const url = `${WEB_APP_URL}?action=getFotos&code=${encodeURIComponent(code)}${forceRefresh ? "&refresh=1" : ""}&t=${Date.now()}`;
+          const url = `${WEB_APP_URL}?action=getPassbilder&code=${encodeURIComponent(code)}${forceRefresh ? "&refresh=1" : ""}&t=${Date.now()}`;
           const resp = await fetch(url, { method: "GET", redirect: "follow" });
           const data = await resp.json();
           if (!data || !data.ok) {
@@ -1123,72 +1166,6 @@ async function loadFotos(codeRaw, forceRefresh = false) {
         loadFotos(autoCode, false);
       }
     });
-  
-      window.addEventListener("click", function (ev) {
-        const btn = ev.target && ev.target.closest ? ev.target.closest("button, a") : null;
-        if (!btn) return;
-        const txt = (btn.textContent || "").trim().toLowerCase();
-        const isDeleteBtn =
-          btn.id === "pa-delete-photo-btn" ||
-          btn.dataset.action === "delete-photo" ||
-          btn.classList.contains("pa-delete-btn") ||
-          txt === "löschen" ||
-          txt === "foto löschen" ||
-          txt.includes("löschen");
-        if (!isDeleteBtn) return;
-
-        const card = btn.closest("[data-photo-id], [data-id], .pa-item, .pa-card, .pa-photo-card, tr, li");
-        const itemId =
-          btn.dataset.photoId ||
-          btn.dataset.id ||
-          (card && (card.dataset.photoId || card.dataset.id)) ||
-          activeEditId ||
-          "";
-        if (!itemId && (!Array.isArray(allItems) || !allItems.length)) return;
-
-        const targetItem = allItems.find(x => String(x.id) === String(itemId)) || allItems.find(x => String(x.id) === String(activeEditId));
-        const realId = targetItem ? targetItem.id : itemId;
-        const realBildFileId = targetItem ? (targetItem.bildFileId || "") : "";
-
-        if (realId) {
-          allItems = (allItems || []).filter(x => String(x.id) !== String(realId));
-          if (selectedIds && typeof selectedIds.delete === "function") {
-            selectedIds.delete(realId);
-          }
-          if (String(activeEditId) === String(realId)) {
-            activeEditId = allItems.length ? allItems[0].id : null;
-          }
-        }
-        if (card && card.parentNode) {
-          try { card.parentNode.removeChild(card); } catch (e) {}
-        }
-        if (typeof renderItemsList === "function") {
-          try { renderItemsList(); } catch (e) {}
-        }
-        if (typeof renderPreviewSheet === "function") {
-          try { renderPreviewSheet(); } catch (e) {}
-        }
-        if (typeof showActionFeedback === "function") {
-          showActionFeedback(cropFeedbackEl, "✓ Foto entfernt – wird dauerhaft gelöscht …");
-        }
-
-        const codeToUse = getEffectiveAccessCode(activeCode);
-        if (realId || realBildFileId) {
-          fetch(WEB_APP_URL, {
-            method: "POST",
-            mode: "no-cors",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({
-              action: "deletePassbild",
-              code: codeToUse,
-              masterCode: codeToUse,
-              id: realId,
-              bildFileId: realBildFileId
-            })
-          }).catch(() => {});
-        }
-      }, true);
-
-</script>
+  </script>
 </body>
 </html>
