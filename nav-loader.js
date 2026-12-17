@@ -1474,8 +1474,52 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
 // ============================================================================
-// 7. SUPERMASTER-MENÜPUNKTE GANZ OBEN IM NORMALEN MENÜ (WEISS AUF BLAU, OHNE EMOJIS)
+// 7. SUPERMASTER-MENÜPUNKTE GANZ OBEN IM NORMALEN MENÜ (INKL. NEUEN GITHUB-HTML-SEITEN)
 // ============================================================================
+window.FFLW_SupermasterCustomPages = {
+  KEY: "fflw_supermaster_custom_html_v1",
+  load: function () {
+    try {
+      const raw = JSON.parse(localStorage.getItem(this.KEY) || "[]");
+      if (!Array.isArray(raw)) return [];
+      return raw
+        .map(item => {
+          if (typeof item === "string") {
+            const f = item.trim();
+            return f ? { file: f, title: f.replace(/\.html$/i, "").replace(/[-_]+/g, " ") } : null;
+          }
+          if (item && typeof item.file === "string") {
+            const f = item.file.trim();
+            const t = String(item.title || "").trim();
+            return f ? { file: f, title: t || f.replace(/\.html$/i, "").replace(/[-_]+/g, " ") } : null;
+          }
+          return null;
+        })
+        .filter(Boolean);
+    } catch (e) {
+      return [];
+    }
+  },
+  save: function (list) {
+    try {
+      localStorage.setItem(this.KEY, JSON.stringify(Array.isArray(list) ? list : []));
+    } catch (e) {}
+  },
+  normalizeFileName: function (rawInput) {
+    let clean = String(rawInput || "").trim();
+    if (!clean) return "";
+    clean = clean.split("?")[0].split("#")[0].split("/").pop().trim();
+    if (!clean) return "";
+    if (!/\.html$/i.test(clean)) {
+      clean = clean + ".html";
+    }
+    if (!/^[a-zA-Z0-9._-]+\.html$/.test(clean)) {
+      return "";
+    }
+    return clean;
+  }
+};
+
 window.fflwRenderSupermasterLeftMenu = async function () {
   const isSm = !!(window.FFLW_SupermasterDevice && window.FFLW_SupermasterDevice.isActive());
   const existingItem = document.getElementById("fflw-supermaster-menu-item");
@@ -1493,11 +1537,26 @@ window.fflwRenderSupermasterLeftMenu = async function () {
     const st = document.createElement("style");
     st.id = "fflw-sm-menu-style";
     st.textContent = `
+      #fflw-supermaster-menu-item {
+        margin-top: 22px !important;
+        margin-bottom: 22px !important;
+        padding-top: 16px !important;
+        padding-bottom: 16px !important;
+        border-top: 3px solid #ff3b30 !important;
+        border-bottom: 3px solid #ffffff !important;
+        box-shadow: inset 0 3px 0 #ff3b30, inset 0 -3px 0 #ffffff !important;
+      }
       #fflw-supermaster-menu-item > details > summary {
         background-color: #004080;
-        color: #ffffff;
+        color: #ff3b30 !important;
         font-weight: 700;
         cursor: pointer;
+        padding-top: 8px !important;
+        padding-bottom: 8px !important;
+      }
+      #fflw-supermaster-menu-item > details > summary:hover,
+      #fflw-supermaster-menu-item > details > summary:focus-visible {
+        color: #ffd700 !important;
       }
       #fflw-supermaster-menu-item ul {
         list-style: none;
@@ -1507,10 +1566,16 @@ window.fflwRenderSupermasterLeftMenu = async function () {
       #fflw-supermaster-menu-item ul li a,
       #fflw-supermaster-menu-item ul li button.fflw-sm-plain-action {
         background-color: #004080;
-        color: #ffffff;
-        font-weight: 600;
+        color: #ff3b30 !important;
+        font-weight: 700;
         text-decoration: none;
         display: block;
+      }
+      #fflw-supermaster-menu-item ul li a:hover,
+      #fflw-supermaster-menu-item ul li a:focus-visible,
+      #fflw-supermaster-menu-item ul li button.fflw-sm-plain-action:hover,
+      #fflw-supermaster-menu-item ul li button.fflw-sm-plain-action:focus-visible {
+        color: #ffd700 !important;
       }
       #fflw-supermaster-menu-item button.fflw-sm-plain-action {
         border: none;
@@ -1520,37 +1585,36 @@ window.fflwRenderSupermasterLeftMenu = async function () {
         font-size: inherit;
         cursor: pointer;
       }
-    
-      #fflw-supermaster-menu-item {
-        margin-top: 28px !important;
-        margin-bottom: 28px !important;
-        padding-top: 22px !important;
-        padding-bottom: 22px !important;
-        border-top: 3px solid #ff3b30 !important;
-        border-bottom: 3px solid #ffffff !important;
-        box-shadow: inset 0 3px 0 #ff3b30, inset 0 -3px 0 #ffffff !important;
+      .fflw-sm-add-box {
+        padding: 8px 14px 4px 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
       }
-      #fflw-supermaster-menu-item > details > summary {
-        color: #ff3b30 !important;
-        padding-top: 8px !important;
-        padding-bottom: 8px !important;
+      .fflw-sm-add-input {
+        width: 100%;
+        padding: 6px 8px;
+        border-radius: 4px;
+        border: 1px solid rgba(255, 255, 255, 0.55);
+        background: #ffffff;
+        color: #111111;
+        font-size: 0.85rem;
       }
-      #fflw-supermaster-menu-item > details > summary:hover,
-      #fflw-supermaster-menu-item > details > summary:focus-visible {
-        color: #ffd700 !important;
-      }
-      #fflw-supermaster-menu-item ul li a,
-      #fflw-supermaster-menu-item ul li button.fflw-sm-plain-action {
-        color: #ff3b30 !important;
+      .fflw-sm-add-btn {
+        background: #b71c1c !important;
+        color: #ffffff !important;
+        border: 1px solid #ffffff !important;
+        border-radius: 4px;
+        padding: 6px 10px;
+        font-size: 0.85rem;
         font-weight: 700;
+        cursor: pointer;
+        text-align: center !important;
       }
-      #fflw-supermaster-menu-item ul li a:hover,
-      #fflw-supermaster-menu-item ul li a:focus-visible,
-      #fflw-supermaster-menu-item ul li button.fflw-sm-plain-action:hover,
-      #fflw-supermaster-menu-item ul li button.fflw-sm-plain-action:focus-visible {
-        color: #ffd700 !important;
+      .fflw-sm-add-btn:hover {
+        background: #d32f2f !important;
       }
-`;
+    `;
     (document.head || document.documentElement).appendChild(st);
   }
 
@@ -1571,23 +1635,37 @@ window.fflwRenderSupermasterLeftMenu = async function () {
     { file: "konto-erweitert.html", title: "Konto erweitert (Möbel & Wohnen)" },
     { file: "foto-auswertung.html", title: "Passbild-Auswertung" },
     { file: "foto-upload.html", title: "Passbild-Upload" },
+    { file: "passbild-upload.html", title: "Passbild-Upload (Klassik)" },
+    { file: "passbild-auswertung.html", title: "Passbild-Auswertung (Klassik)" },
     { file: "master.html", title: "Master-Cockpit" },
     { file: "unterlagen.html", title: "Unterlagen" }
   ];
-  const seen = new Set(hiddenOrExtraPages.map(p => p.file));
-  extraPages.forEach(ep => {
-    if (!seen.has(ep.file)) {
-      hiddenOrExtraPages.push(ep);
-      seen.add(ep.file);
+
+  const customPages = window.FFLW_SupermasterCustomPages
+    ? window.FFLW_SupermasterCustomPages.load()
+    : [];
+
+  const mergedPages = [...hiddenOrExtraPages, ...extraPages, ...customPages];
+  const seen = new Set();
+  const uniquePages = [];
+  mergedPages.forEach(p => {
+    if (!p || !p.file) return;
+    if (!seen.has(p.file)) {
+      seen.add(p.file);
+      uniquePages.push({ file: p.file, title: p.title || p.file });
     }
   });
-  hiddenOrExtraPages.sort((a, b) => a.title.localeCompare(b.title, "de"));
+  uniquePages.sort((a, b) => a.title.localeCompare(b.title, "de"));
 
-  const subLinksHtml = hiddenOrExtraPages.map(p => {
+  const subLinksHtml = uniquePages.map(p => {
     const href = (p.file === "master.html" || p.file === "unterlagen.html")
       ? `${p.file}?nomask=1`
       : p.file;
-    return `<li><a href="${href}">${p.title}</a></li>`;
+    const safeTitle = String(p.title || p.file)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+    return `<li><a href="${href}">${safeTitle}</a></li>`;
   }).join("");
 
   let liEl = document.getElementById("fflw-supermaster-menu-item");
@@ -1602,10 +1680,51 @@ window.fflwRenderSupermasterLeftMenu = async function () {
       <summary>Supermaster</summary>
       <ul>
         ${subLinksHtml}
+        <li>
+          <div class="fflw-sm-add-box">
+            <input type="text" id="fflw-sm-new-page-input" class="fflw-sm-add-input" placeholder="Neue HTML-Seite (z. B. test-seite.html)">
+            <button type="button" id="fflw-sm-add-page-btn" class="fflw-sm-add-btn">Seite hinzufügen</button>
+          </div>
+        </li>
+        <li><button type="button" id="fflw-sm-refresh-pages-btn" class="fflw-sm-plain-action">Seitenliste neu laden</button></li>
         <li><button type="button" id="fflw-sm-print-page-btn" class="fflw-sm-plain-action">Aktuelle Seite drucken</button></li>
       </ul>
     </details>
   `;
+
+  const addBtn = document.getElementById("fflw-sm-add-page-btn");
+  const addInput = document.getElementById("fflw-sm-new-page-input");
+  if (addBtn && addInput && window.FFLW_SupermasterCustomPages) {
+    const handleAdd = () => {
+      const normalized = window.FFLW_SupermasterCustomPages.normalizeFileName(addInput.value);
+      if (!normalized) return;
+      const current = window.FFLW_SupermasterCustomPages.load();
+      if (!current.some(x => x.file === normalized)) {
+        const prettyTitle = normalized
+          .replace(/\.html$/i, "")
+          .replace(/[-_]+/g, " ")
+          .replace(/\b\w/g, c => c.toUpperCase());
+        current.push({ file: normalized, title: prettyTitle });
+        window.FFLW_SupermasterCustomPages.save(current);
+      }
+      addInput.value = "";
+      window.fflwRenderSupermasterLeftMenu();
+    };
+    addBtn.addEventListener("click", handleAdd);
+    addInput.addEventListener("keydown", ev => {
+      if (ev.key === "Enter") {
+        ev.preventDefault();
+        handleAdd();
+      }
+    });
+  }
+
+  const refreshBtn = document.getElementById("fflw-sm-refresh-pages-btn");
+  if (refreshBtn) {
+    refreshBtn.addEventListener("click", () => {
+      window.fflwRenderSupermasterLeftMenu();
+    });
+  }
 
   const printBtn = document.getElementById("fflw-sm-print-page-btn");
   if (printBtn) {

@@ -796,33 +796,43 @@ body { top: 0 !important; }
 }
 
 
-/* FFLW v5: Flaggenleiste unter dem Logo mitscrollen und oben bei top: 0 sticky bleiben */
-.site-header {
-  position: static !important;
-  z-index: auto !important;
-}
-.global-flag-bar {
-  position: sticky !important;
-  top: 0 !important;
-  z-index: 950 !important;
-}
+
+/* ==========================================================================
+   FFLW Desktop-Anpassung (ab 768px):
+   - Flaggenkarussell so breit wie Logo/Text-Bereich (.site-header)
+   - Scrollt mit Logo/Text nach oben, Logo/Text verschwinden, Flaggenkarussell klebt oben
+   - Linkes Menü (.side-nav) geht beim Scrollen sauber unterhalb mit
+   - Handyversion (max-width: 767px) bleibt unverändert
+   ========================================================================== */
 @media (min-width: 768px) {
   .site-header {
     position: static !important;
+    z-index: auto !important;
     border-bottom: none;
     box-shadow: none;
   }
+
   .global-flag-bar {
     position: sticky !important;
     top: 0 !important;
     left: auto !important;
     transform: none !important;
     z-index: 950 !important;
-    max-width: 1280px !important;
-    width: 94% !important;
-    margin: 0 auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
     background-color: #ffffff;
     border-radius: 0 0 8px 8px;
     box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
+  }
+
+  .side-nav {
+    position: sticky !important;
+    top: 64px !important;
+    max-height: calc(100vh - 80px) !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    z-index: 800;
   }
 }
