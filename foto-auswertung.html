@@ -84,6 +84,13 @@
       border-radius: 6px;
       background: #e2e8f0;
     }
+    .pa-item-canvas {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      border-radius: 6px;
+      background: #e2e8f0;
+      display: block;
+    }
     .pa-crop-box {
       margin-top: 12px;
       background: #f8fafc;
@@ -336,6 +343,7 @@
     document.addEventListener("DOMContentLoaded", function () {
       const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzjtI-x26-DtKdZLR0B4JprIYRdi53iG2l8TKhz6HkwPYRe70eoPOcCOixRUDxEC0k7/exec";
       const LOG_STORAGE_KEY = "fflw_foto_download_log_v1";
+      const CROP_STORAGE_KEY = "fflw_foto_crop_adj_v1";
 
       let allItems = [];
       let selectedIds = new Set();
@@ -349,9 +357,20 @@
       let activeEditId = null;
       let activeEditImg = null;
       let savedPostcards = [];
+      let postcardsLoadedOnce = false;
 
       const imageCache = new Map();
-      const cropAdjustments = {};
+      const cropAdjustments = (function () {
+        try {
+          const raw = localStorage.getItem(CROP_STORAGE_KEY);
+          const parsed = raw ? JSON.parse(raw) : {};
+          return (parsed && typeof parsed === "object") ? parsed : {};
+        } catch (e) { return {}; }
+      })();
+
+      function persistCropAdjustments() {
+        try { localStorage.setItem(CROP_STORAGE_KEY, JSON.stringify(cropAdjustments)); } catch (e) {}
+      }
 
       let isDraggingCrop = false;
       let dragStartX = 0;
@@ -392,8 +411,10 @@
 
       function isPhotoSaved(item) {
         if (!item) return false;
+        if (item.manualSaved === true) return true;
+        if (item.manualSaved === false) return false;
         if (Array.isArray(item.savedInPostcards) && item.savedInPostcards.length > 0) return true;
-        return Boolean(item.savedAt || item.lastSavedPostcardId);
+        return Boolean(item.lastSavedPostcardId);
       }
 
       function getVisibleItems() {
@@ -818,10 +839,14 @@
                 <input type="checkbox" class="pa-chk" data-id="${it.id}" ${checked ? "checked" : ""}>
                 <strong style="font-size:0.88rem; color:#0f172a; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${it.name || "Ohne Name"}</strong>
               </label>
-              <div>
-                <span class="pa-badge ${saved ? "" : "pa-badge-open"}">${saved ? "abgespeichert" : "noch nicht abgespeichert"}</span>
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                <label style="display:inline-flex; align-items:center; gap:5px; font-size:0.78rem; cursor:pointer;">
+                  <input type="checkbox" class="pa-saved-chk" data-id="${it.id}" ${saved ? "checked" : ""}>
+                  <span>Abgespeichert</span>
+                </label>
+                <span class="pa-badge ${saved ? "" : "pa-badge-open"}">${saved ? "abgespeichert" : "offen"}</span>
               </div>
-              ${src ? `<img src="${src}" alt="${it.name || ""}" class="pa-item-thumb" loading="lazy">` : `<div class="pa-item-thumb"></div>`}
+              ${src ? `<canvas class="pa-item-canvas" data-id="${it.id}" data-src="${src}" width="180" height="240"></canvas>` : `<div class="pa-item-thumb"></div>`}
               <div style="font-size:0.76rem; color:#475569;">
                 Kurz: <strong>${abbreviatePersonName(it.name)}</strong> · Tel: ${it.whatsapp || "–"}
               </div>
@@ -829,6 +854,7 @@
                 <button type="button" class="pa-btn pa-btn-grey pa-edit-crop-btn" data-id="${it.id}" style="padding:5px 8px; font-size:0.78rem; justify-content:center; flex:1;">
                   Ausschnitt ${hasAdj ? "(korrigiert)" : "korrigieren"}
                 </button>
+                ${hasAdj ? `<button type="button" class="pa-btn pa-btn-amber pa-reset-orig-btn" data-id="${it.id}" style="padding:5px 8px; font-size:0.78rem; justify-content:center;">Original</button>` : ""}
                 <button type="button" class="pa-btn pa-btn-red pa-delete-item-btn" data-id="${it.id}" style="padding:5px 8px; font-size:0.78rem; justify-content:center;">
                   Löschen
                 </button>
@@ -857,6 +883,56 @@
 
         itemsContainer.querySelectorAll(".pa-delete-item-btn").forEach(btn => {
           btn.addEventListener("click", () => deletePassbildItem(btn.dataset.id));
+        });
+
+        itemsContainer.querySelectorAll(".pa-reset-orig-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const id = btn.dataset.id;
+            delete cropAdjustments[id];
+            persistCropAdjustments();
+            if (String(activeEditId) === String(id)) activeEditImg = null;
+            renderItemsList();
+          });
+        });
+
+        itemsContainer.querySelectorAll(".pa-saved-chk").forEach(chk => {
+          chk.addEventListener("change", async () => {
+            const id = chk.dataset.id;
+            const isSaved = chk.checked;
+            const nowIso = new Date().toISOString();
+            allItems = allItems.map(it => {
+              if (String(it.id) !== String(id)) return it;
+              return Object.assign({}, it, {
+                manualSaved: isSaved,
+                savedAt: isSaved ? (it.savedAt || nowIso) : "",
+                savedInPostcards: isSaved ? (it.savedInPostcards || []) : [],
+                lastSavedPostcardId: isSaved ? (it.lastSavedPostcardId || "") : ""
+              });
+            });
+            if (isSaved) selectedIds.delete(id);
+            renderItemsList();
+            try {
+              await fetch(WEB_APP_URL, {
+                method: "POST",
+                redirect: "follow",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify({ action: "setPassbildSaved", code: activeCode, id: id, saved: isSaved })
+              });
+            } catch (e) {}
+          });
+        });
+
+        itemsContainer.querySelectorAll(".pa-item-canvas").forEach(cvs => {
+          const id = cvs.dataset.id;
+          const src = cvs.dataset.src;
+          const cctx = cvs.getContext("2d");
+          cctx.fillStyle = "#e2e8f0";
+          cctx.fillRect(0, 0, cvs.width, cvs.height);
+          loadCachedImage(src).then(img => {
+            if (!img) return;
+            cctx.clearRect(0, 0, cvs.width, cvs.height);
+            drawAdjustedImageOnContext(cctx, img, 0, 0, cvs.width, cvs.height, getAdj(id), cropCanvas.width);
+          });
         });
 
         renderCropEditor();
@@ -958,6 +1034,7 @@
         const adj = getAdj(activeEditId);
         adj.dx = Math.round(startDx + (clientX - dragStartX));
         adj.dy = Math.round(startDy + (clientY - dragStartY));
+        persistCropAdjustments();
         renderCropEditor();
       }
 
@@ -1025,6 +1102,7 @@
         e.preventDefault();
         const adj = getAdj(activeEditId);
         adj.zoom = Math.max(50, Math.min(600, (adj.zoom || 100) + (e.deltaY < 0 ? 12 : -12)));
+        persistCropAdjustments();
         adjZoom.value = String(adj.zoom);
         adjZoomVal.textContent = adj.zoom + "%";
         renderCropEditor();
@@ -1034,6 +1112,7 @@
       adjZoom.addEventListener("input", () => {
         if (!activeEditId) return;
         getAdj(activeEditId).zoom = Number(adjZoom.value) || 100;
+        persistCropAdjustments();
         adjZoomVal.textContent = getAdj(activeEditId).zoom + "%";
         renderCropEditor();
         renderSheetCanvas();
@@ -1042,6 +1121,7 @@
       adjRot.addEventListener("input", () => {
         if (!activeEditId) return;
         getAdj(activeEditId).rot = Number(adjRot.value) || 0;
+        persistCropAdjustments();
         adjRotVal.textContent = getAdj(activeEditId).rot + "°";
         renderCropEditor();
         renderSheetCanvas();
@@ -1049,7 +1129,8 @@
 
       adjReset.addEventListener("click", () => {
         if (!activeEditId) return;
-        cropAdjustments[activeEditId] = { zoom: 100, rot: 0, dx: 0, dy: 0 };
+        delete cropAdjustments[activeEditId];
+        persistCropAdjustments();
         renderCropEditor();
         renderItemsList();
       });
@@ -1178,7 +1259,7 @@
         }
       });
 
-      document.getElementById("pa-reload-postcards-btn").addEventListener("click", () => loadSavedPostcards());
+      document.getElementById("pa-reload-postcards-btn").addEventListener("click", () => { postcardsLoadedOnce = true; loadSavedPostcards(); });
       document.getElementById("pa-postcard-filter").addEventListener("change", e => {
         postcardFilterMode = e.target.value;
         renderSavedPostcards();
@@ -1215,7 +1296,9 @@
           workspace.style.display = "block";
           renderDownloadLog();
           renderItemsList();
-          loadSavedPostcards();
+          if (!postcardsLoadedOnce) {
+            postcardsListEl.innerHTML = '<p style="color:#64748b; margin:4px 0;">Klicke auf „Postkarten aktualisieren“, um gespeicherte Bögen zu laden.</p>';
+          }
         } catch (err) {
           loginMsg.style.color = "#b91c1c";
           loginMsg.textContent = "Fehler beim Laden der Fotos.";
