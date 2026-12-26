@@ -31,6 +31,7 @@
       gap: 7px;
     }
     .pa-btn:hover { filter: brightness(0.92); color: #ffffff !important; }
+    .pa-btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .pa-btn-green { background: #1e6b24; }
     .pa-btn-amber { background: #b45309; }
     .pa-btn-grey { background: #475569; }
@@ -62,6 +63,19 @@
     .pa-item-card.is-selected {
       border-color: #1e6b24;
       background: #f0fdf4;
+    }
+    .pa-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #dcfce7;
+      color: #166534;
+    }
+    .pa-badge-open {
+      background: #fef3c7;
+      color: #92400e;
     }
     .pa-item-thumb {
       width: 100%;
@@ -168,12 +182,14 @@
             <div>
               <h3 style="margin:0; color:#1e6b24;">1. Fotopapier, Bildgröße in mm &amp; automatischer Abstand</h3>
               <p style="margin:4px 0 0 0; font-size:0.9rem; color:#334155;">
-                Gib Breite und Höhe jedes Fotoes in Millimetern ein (Standard: 35 × 45 mm).
-                Anzahl der Plätze und gleichmäßiger Spielraum/Abstand zwischen den Bildern ergeben sich automatisch.
-                Sind nur wenige Bilder vorhanden, behalten sie ihre mm-Größe und der Rest bleibt frei.
+                Gib Breite und Höhe jedes Fotos in Millimetern ein (Standard: 35 × 45 mm).
+                Bei mehr als einem Bogen (z. B. &gt; 6 Fotos) werden automatisch mehrere Postkarten belegt.
               </p>
             </div>
-            <button type="button" id="pa-refresh-btn" class="pa-btn pa-btn-grey" style="font-size:0.85rem;">Neu laden</button>
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+              <button type="button" id="pa-new-draft-btn" class="pa-btn pa-btn-amber" style="font-size:0.85rem;">Neue leere Postkarte (nur sichtbare)</button>
+              <button type="button" id="pa-refresh-btn" class="pa-btn pa-btn-grey" style="font-size:0.85rem;">Neu laden</button>
+            </div>
           </div>
 
           <div style="display:flex; flex-wrap:wrap; gap:14px; align-items:flex-end; margin-top:14px;">
@@ -215,8 +231,8 @@
 
             <div style="display:flex; flex-wrap:wrap; gap:8px;">
               <button type="button" id="pa-reset-mm-btn" class="pa-btn pa-btn-grey" style="padding:8px 12px; font-size:0.85rem;">Standard 35×45 mm</button>
-              <button type="button" id="pa-select-all-btn" class="pa-btn pa-btn-grey" style="padding:8px 12px; font-size:0.85rem;">Alle auswählen</button>
-              <button type="button" id="pa-select-two-btn" class="pa-btn pa-btn-amber" style="padding:8px 12px; font-size:0.85rem;">Nur 2 neueste (Rest frei)</button>
+              <button type="button" id="pa-select-visible-btn" class="pa-btn pa-btn-grey" style="padding:8px 12px; font-size:0.85rem;">Sichtbare markieren</button>
+              <button type="button" id="pa-deselect-visible-btn" class="pa-btn pa-btn-grey" style="padding:8px 12px; font-size:0.85rem;">Sichtbare abwählen</button>
             </div>
           </div>
 
@@ -225,13 +241,22 @@
         </section>
 
         <section class="pa-card no-print">
-          <h3 style="margin-top:0; color:#003366;">2. Vorhandene Fotos (<span id="pa-count-all">0</span> gesamt · <span id="pa-count-sel">0</span> ausgewählt)</h3>
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+            <h3 style="margin:0; color:#003366;">
+              2. Vorhandene Fotos (<span id="pa-count-vis">0</span> sichtbar · <span id="pa-count-unsaved">0</span> noch nicht abgespeichert · <span id="pa-count-sel">0</span> für nächste Postkarte)
+            </h3>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              <button type="button" id="pa-filter-unsaved-btn" class="pa-btn pa-btn-green" style="padding:6px 11px; font-size:0.82rem;">Nur noch nicht abgespeichert</button>
+              <button type="button" id="pa-filter-all-btn" class="pa-btn pa-btn-grey" style="padding:6px 11px; font-size:0.82rem;">Alle anzeigen</button>
+            </div>
+          </div>
+
           <div id="pa-items-container" class="pa-list-grid"></div>
 
           <div id="pa-crop-panel" class="pa-crop-box" style="display:none;">
             <div>
               <canvas id="pa-crop-canvas" width="195" height="260" class="pa-crop-stage" title="Ziehen zum Verschieben, Mausrad zum Zoomen"></canvas>
-              <div style="text-align:center; font-size:0.78rem; color:#475569; margin-top:4px;">☝️ 1 Finger / Ziehen: Schieben · ✌️ 2 Finger / Mausrad: Zoom &amp; Drehen</div>
+              <div style="text-align:center; font-size:0.78rem; color:#475569; margin-top:4px;">1 Finger / Ziehen: Schieben · 2 Finger / Mausrad: Zoom &amp; Drehen</div>
             </div>
             <div style="flex:1; min-width:220px;">
               <h4 id="pa-crop-title" style="margin:0 0 10px 0; color:#003366;">Ausschnitt anpassen</h4>
@@ -246,8 +271,6 @@
               <div style="display:flex; flex-wrap:wrap; gap:8px;">
                 <button type="button" id="pa-adj-reset" class="pa-btn pa-btn-grey" style="padding:6px 11px; font-size:0.82rem;">Ausschnitt zurücksetzen</button>
                 <button type="button" id="pa-save-chosen-crop-btn" class="pa-btn pa-btn-green" style="padding:6px 11px; font-size:0.82rem;">Gewählten Ausschnitt speichern</button>
-                <button type="button" id="pa-save-crop-btn" class="pa-btn pa-btn-green" style="padding:6px 11px; font-size:0.82rem;">Ausschnitt (mm) speichern</button>
-                <button type="button" id="pa-save-orig-btn" class="pa-btn" style="padding:6px 11px; font-size:0.82rem;">Original speichern</button>
               </div>
             </div>
           </div>
@@ -255,10 +278,15 @@
 
         <section class="pa-card" style="border-left-color:#b45309;">
           <div class="no-print" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
-            <h3 style="margin:0; color:#92400e;">3. Druckbogen-Vorschau &amp; JPEG-Export</h3>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+              <h3 style="margin:0; color:#92400e;">3. Druckbogen-Vorschau &amp; JPEG-Export</h3>
+              <button type="button" id="pa-prev-sheet-btn" class="pa-btn pa-btn-grey" style="padding:5px 10px; font-size:0.8rem;">← Bogen</button>
+              <span id="pa-sheet-indicator" style="font-weight:700; font-size:0.86rem; color:#334155;">Bogen 1 / 1</span>
+              <button type="button" id="pa-next-sheet-btn" class="pa-btn pa-btn-grey" style="padding:5px 10px; font-size:0.8rem;">Bogen →</button>
+            </div>
             <div style="display:flex; flex-wrap:wrap; gap:8px;">
-              <button type="button" id="pa-download-jpeg-btn" class="pa-btn pa-btn-green">Als JPEG herunterladen</button>
-              <button type="button" id="pa-save-postcard-btn" class="pa-btn pa-btn-amber">Postkarte / Bogen digital speichern</button>
+              <button type="button" id="pa-download-jpeg-btn" class="pa-btn pa-btn-green">Aktuellen Bogen als JPEG</button>
+              <button type="button" id="pa-save-postcard-btn" class="pa-btn pa-btn-amber">Alle Bögen als abgespeichert speichern</button>
               <button type="button" id="pa-print-btn" class="pa-btn">Direkt drucken</button>
             </div>
           </div>
@@ -272,19 +300,25 @@
         <section class="pa-card no-print" style="border-left-color:#1e6b24;">
           <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
             <div>
-              <h3 style="margin:0; color:#1e6b24;">3b. Gespeicherte Druckbögen / Postkarten (abrufbar &amp; löschbar)</h3>
+              <h3 style="margin:0; color:#1e6b24;">3b. Abgespeicherte Druckbögen / Postkarten</h3>
               <p style="margin:4px 0 0 0; font-size:0.86rem; color:#475569;">
-                Hier gespeicherte Kombinationen (z. B. 10 × 15 cm oder 13 × 18 cm) lassen sich erneut in die Vorschau laden, herunterladen, drucken oder löschen.
+                Enthält auch bereits abgespeicherte Postkarten. Beim Löschen eines Bogens bleibt der „abgespeichert“-Status der Fotos erhalten.
               </p>
             </div>
-            <button type="button" id="pa-reload-postcards-btn" class="pa-btn pa-btn-grey" style="padding:6px 11px; font-size:0.82rem;">Postkarten aktualisieren</button>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              <select id="pa-postcard-filter" class="pa-select" style="padding:6px 10px; font-size:0.82rem;">
+                <option value="all">Alle abgespeicherten Postkarten</option>
+                <option value="saved">Nur abgespeichert</option>
+              </select>
+              <button type="button" id="pa-reload-postcards-btn" class="pa-btn pa-btn-grey" style="padding:6px 11px; font-size:0.82rem;">Postkarten aktualisieren</button>
+            </div>
           </div>
           <div id="pa-postcards-list" class="pa-list-grid"></div>
         </section>
 
         <section class="pa-card no-print" style="border-left-color:#475569;">
           <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
-            <h3 style="margin:0; color:#334155;">4. Download- &amp; Druck-Nachvollziehbarkeit</h3>
+            <h3 style="margin:0; color:#334155;">4. Download- &amp; Speicher-Protokoll</h3>
             <button type="button" id="pa-clear-log-btn" class="pa-btn pa-btn-red" style="padding:6px 11px; font-size:0.8rem;">Protokoll leeren</button>
           </div>
           <div id="pa-log-wrap" style="margin-top:8px; overflow-x:auto;"></div>
@@ -305,13 +339,18 @@
 
       let allItems = [];
       let selectedIds = new Set();
+      let photoFilterMode = "unsaved"; // "unsaved" | "all"
+      let postcardFilterMode = "all"; // "all" | "saved"
       let activeCode = "";
+      let activeSheetIndex = 0;
+      let sheetDataUrls = [];
       let lastJpegDataUrl = "";
       let lastSuggestedFilename = "FFLW-Fotos.jpg";
       let activeEditId = null;
       let activeEditImg = null;
+      let savedPostcards = [];
 
-      // Per-item crop adjustment: { zoom: 100, rot: 0, dx: 0, dy: 0 }
+      const imageCache = new Map();
       const cropAdjustments = {};
 
       let isDraggingCrop = false;
@@ -334,6 +373,8 @@
       const filenamePreview = document.getElementById("pa-filename-preview");
       const previewImg = document.getElementById("pa-preview-img");
       const previewCaption = document.getElementById("pa-preview-caption");
+      const sheetIndicator = document.getElementById("pa-sheet-indicator");
+      const postcardsListEl = document.getElementById("pa-postcards-list");
 
       const cropPanel = document.getElementById("pa-crop-panel");
       const cropCanvas = document.getElementById("pa-crop-canvas");
@@ -349,6 +390,22 @@
         window.fflwNeutralizeCodeInput(codeInput);
       }
 
+      function isPhotoSaved(item) {
+        if (!item) return false;
+        if (Array.isArray(item.savedInPostcards) && item.savedInPostcards.length > 0) return true;
+        return Boolean(item.savedAt || item.lastSavedPostcardId);
+      }
+
+      function getVisibleItems() {
+        if (photoFilterMode === "all") return allItems;
+        return allItems.filter(it => !isPhotoSaved(it));
+      }
+
+      function getDraftItems() {
+        const visibleIds = new Set(getVisibleItems().map(it => it.id));
+        return allItems.filter(it => visibleIds.has(it.id) && selectedIds.has(it.id));
+      }
+
       function getAdj(id) {
         if (!cropAdjustments[id]) {
           cropAdjustments[id] = { zoom: 100, rot: 0, dx: 0, dy: 0 };
@@ -362,13 +419,38 @@
         return { wMm: w, hMm: h };
       }
 
+      function triggerDataUrlDownload(dataUrl, filename) {
+        const a = document.createElement("a");
+        a.href = dataUrl;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+
+      function loadCachedImage(src) {
+        if (!src) return Promise.resolve(null);
+        if (imageCache.has(src)) {
+          const cached = imageCache.get(src);
+          if (cached.complete && cached.naturalWidth > 0) return Promise.resolve(cached);
+        }
+        return new Promise(resolve => {
+          const img = new Image();
+          img.crossOrigin = "anonymous";
+          img.onload = () => {
+            imageCache.set(src, img);
+            resolve(img);
+          };
+          img.onerror = () => resolve(null);
+          img.src = src;
+        });
+      }
+
       function abbreviatePersonName(fullName) {
         const clean = String(fullName || "").trim().replace(/\s+/g, " ");
         if (!clean) return "Unbekannt";
         const parts = clean.split(" ");
-        if (parts.length === 1) {
-          return parts[0].slice(0, 12);
-        }
+        if (parts.length === 1) return parts[0].slice(0, 12);
         const firstInitial = parts[0].charAt(0).toUpperCase();
         const lastName = parts[parts.length - 1].replace(/[^a-zA-Z0-9äöüßÄÖÜ-]/g, "").slice(0, 14);
         return `${firstInitial}.${lastName || "N"}`;
@@ -399,8 +481,9 @@
         ctx.restore();
       }
 
-      function buildSmartFilename(items, formatKey, wMm, hMm, slotsCount) {
-        const fmtTag = `${formatKey}-${wMm}x${hMm}mm-${slotsCount}p`;
+      function buildSmartFilename(items, formatKey, wMm, hMm, slotsCount, sheetNo, totalSheets) {
+        const sheetTag = totalSheets > 1 ? `-B${sheetNo}von${totalSheets}` : "";
+        const fmtTag = `${formatKey}-${wMm}x${hMm}mm-${slotsCount}p${sheetTag}`;
         const abbrs = items.map(it => abbreviatePersonName(it.name));
         let namePart = abbrs.join("_");
         if (namePart.length > 68) {
@@ -414,17 +497,13 @@
         try {
           const arr = JSON.parse(localStorage.getItem(LOG_STORAGE_KEY) || "[]");
           return Array.isArray(arr) ? arr : [];
-        } catch (e) {
-          return [];
-        }
+        } catch (e) { return []; }
       }
 
       function saveDownloadLog(entry) {
         const arr = loadDownloadLog();
         arr.unshift(entry);
-        try {
-          localStorage.setItem(LOG_STORAGE_KEY, JSON.stringify(arr.slice(0, 30)));
-        } catch (e) {}
+        try { localStorage.setItem(LOG_STORAGE_KEY, JSON.stringify(arr.slice(0, 30))); } catch (e) {}
         renderDownloadLog();
       }
 
@@ -433,7 +512,7 @@
         if (!wrap) return;
         const arr = loadDownloadLog();
         if (!arr.length) {
-          wrap.innerHTML = '<p style="color:#64748b; margin:4px 0;">Noch keine JPEG-Downloads auf diesem Gerät protokolliert.</p>';
+          wrap.innerHTML = '<p style="color:#64748b; margin:4px 0;">Noch keine Einträge auf diesem Gerät protokolliert.</p>';
           return;
         }
         wrap.innerHTML = `
@@ -460,7 +539,6 @@
         `;
       }
 
-      // Compute slots and even spacing/margin from manual mm dimensions on the sheet
       function computeMmSlotLayout(formatKey, wMm, hMm) {
         const baseW = formatKey === "13x18" ? 130 : 100;
         const baseH = formatKey === "13x18" ? 180 : 150;
@@ -473,27 +551,22 @@
         const cols = Math.max(1, Math.floor((sheetWmm - 2 * minOuterMarginMm + minGapMm) / (wMm + minGapMm)));
         const rows = Math.max(1, Math.floor((sheetHmm - 2 * minOuterMarginMm + minGapMm) / (hMm + minGapMm)));
 
-        // Distribute remaining space evenly between columns/rows as gap & outer margin
-        const gapX = cols > 1
-          ? Math.max(minGapMm, (sheetWmm - 2 * minOuterMarginMm - cols * wMm) / (cols + 1))
-          : 0;
-        const gapY = rows > 1
-          ? Math.max(minGapMm, (sheetHmm - 2 * minOuterMarginMm - rows * hMm) / (rows + 1))
-          : 0;
+        const gapX = cols > 1 ? Math.max(minGapMm, (sheetWmm - 2 * minOuterMarginMm - cols * wMm) / (cols + 1)) : 0;
+        const gapY = rows > 1 ? Math.max(minGapMm, (sheetHmm - 2 * minOuterMarginMm - rows * hMm) / (rows + 1)) : 0;
 
-        const startX = cols > 1
-          ? minOuterMarginMm + gapX
-          : (sheetWmm - wMm) / 2;
-        const startY = rows > 1
-          ? minOuterMarginMm + gapY
-          : (sheetHmm - hMm) / 2;
+        const startX = cols > 1 ? minOuterMarginMm + gapX : (sheetWmm - wMm) / 2;
+        const startY = rows > 1 ? minOuterMarginMm + gapY : (sheetHmm - hMm) / 2;
 
         const slots = [];
         for (let r = 0; r < rows; r++) {
           for (let c = 0; c < cols; c++) {
-            const xMm = startX + c * (wMm + gapX);
-            const yMm = startY + r * (hMm + gapY);
-            slots.push({ index: slots.length, xMm, yMm, wMm, hMm });
+            slots.push({
+              index: slots.length,
+              xMm: startX + c * (wMm + gapX),
+              yMm: startY + r * (hMm + gapY),
+              wMm,
+              hMm
+            });
           }
         }
 
@@ -551,42 +624,15 @@
         const src = item.photoDataUrl || item.bildUrl || "";
         if (!src) return;
 
-        if (activeEditImg && activeEditImg.datasetSrc === src) {
-          drawAdjustedImageOnContext(cropCtx, activeEditImg, 0, 0, cropCanvas.width, cropCanvas.height, adj, cropCanvas.width);
-        } else {
-          const img = new Image();
-          img.onload = () => {
-            img.datasetSrc = src;
-            activeEditImg = img;
-            drawAdjustedImageOnContext(cropCtx, img, 0, 0, cropCanvas.width, cropCanvas.height, adj, cropCanvas.width);
-          };
-          img.src = src;
-        }
+        loadCachedImage(src).then(img => {
+          if (!img || activeEditId !== item.id) return;
+          activeEditImg = img;
+          cropCtx.clearRect(0, 0, cropCanvas.width, cropCanvas.height);
+          drawAdjustedImageOnContext(cropCtx, img, 0, 0, cropCanvas.width, cropCanvas.height, adj, cropCanvas.width);
+        });
       }
 
-      function renderSheetCanvas() {
-        const selectedItems = allItems.filter(it => selectedIds.has(it.id));
-        const formatKey = formatSelect.value;
-        const { wMm, hMm } = getMmSize();
-        const emptyMode = emptyModeSelect.value;
-        const layout = computeMmSlotLayout(formatKey, wMm, hMm);
-        const slotsCount = layout.slots.length;
-
-        document.getElementById("pa-count-all").textContent = allItems.length;
-        document.getElementById("pa-count-sel").textContent = selectedItems.length;
-
-        const suggestedName = buildSmartFilename(selectedItems, formatKey, wMm, hMm, slotsCount);
-        lastSuggestedFilename = suggestedName;
-        filenamePreview.innerHTML = `<strong>Dateiname beim Speichern:</strong> <code>${suggestedName}</code>`;
-
-        if (!selectedItems.length) {
-          wasteSummary.textContent = "Keine Fotos ausgewählt – Bogen bleibt leer.";
-          previewImg.removeAttribute("src");
-          previewCaption.textContent = "";
-          lastJpegDataUrl = "";
-          return;
-        }
-
+      async function renderSingleSheetDataUrl(chunkItems, layout, wMm, hMm, emptyMode, nameMode) {
         const pxPerMm = 9.0;
         const canvas = document.createElement("canvas");
         canvas.width = Math.round(layout.sheetWmm * pxPerMm);
@@ -596,107 +642,130 @@
         ctx.fillStyle = "#ffffff";
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-        const visibleSlots = layout.slots;
-        const activePhotosCount = Math.min(selectedItems.length, visibleSlots.length);
-
-        const drawSlot = (idx) => {
-          if (idx >= visibleSlots.length) {
-            lastJpegDataUrl = canvas.toDataURL("image/jpeg", 0.82);
-            previewImg.src = lastJpegDataUrl;
-            const approxKb = Math.round(((lastJpegDataUrl.split(",")[1] || "").length * 3) / 4 / 1024);
-            const freeSlots = Math.max(0, visibleSlots.length - activePhotosCount);
-
-            wasteSummary.innerHTML =
-              `<strong>Bildgröße: ${wMm} × ${hMm} mm</strong> · ` +
-              `<strong>${slotsCount} Plätze</strong> (${layout.cols}×${layout.rows}) auf ${formatKey.replace("x", " × ")} cm · ` +
-              `<strong>Abstand dazwischen: ca. ${layout.gapX} / ${layout.gapY} mm</strong> · ` +
-              `<strong>${activePhotosCount}</strong> belegt, <strong>${freeSlots}</strong> frei`;
-            previewCaption.textContent =
-              `Bildmaß: ${wMm} × ${hMm} mm · Bogen: ${formatKey.replace("x", " × ")} cm (${canvas.width} × ${canvas.height} px, ca. ${approxKb} KB) · Datei: ${suggestedName}`;
-            return;
-          }
-
-          const sl = visibleSlots[idx];
+        const slots = layout.slots;
+        for (let idx = 0; idx < slots.length; idx++) {
+          const sl = slots[idx];
           const x = Math.round(sl.xMm * pxPerMm);
           const y = Math.round(sl.yMm * pxPerMm);
           const w = Math.round(sl.wMm * pxPerMm);
           const h = Math.round(sl.hMm * pxPerMm);
 
-          if (idx < activePhotosCount) {
-            const item = selectedItems[idx];
+          if (idx < chunkItems.length) {
+            const item = chunkItems[idx];
             const adj = getAdj(item.id);
             ctx.strokeStyle = "#cbd5e1";
             ctx.lineWidth = 1.5;
             ctx.strokeRect(x, y, w, h);
 
-            const img = new Image();
-            img.onload = () => {
+            const src = item.photoDataUrl || item.bildUrl || "";
+            const img = await loadCachedImage(src);
+            if (img) {
               drawAdjustedImageOnContext(ctx, img, x, y, w, h, adj, cropCanvas.width);
-              const nameMode = nameModeSelect ? nameModeSelect.value : "full_auto";
-              if (emptyMode !== "clean" && nameMode !== "none") {
-                const barH = Math.max(16, Math.round(h * 0.12));
-                ctx.fillStyle = "rgba(255, 255, 255, 0.88)";
-                ctx.fillRect(x, y + h - barH, w, barH);
-                drawAutoScaledName(ctx, item.name, nameMode, x + w / 2, y + h - barH / 2, w - 8, Math.max(10, Math.round(barH * 0.55)));
-              }
-              drawSlot(idx + 1);
-            };
-            img.onerror = () => {
+            } else {
               ctx.fillStyle = "#f1f5f9";
               ctx.fillRect(x + 1, y + 1, w - 2, h - 2);
-              drawSlot(idx + 1);
-            };
-            img.src = item.photoDataUrl || item.bildUrl || "";
-          } else {
-            // Empty placeholder slot in fixed mm size (never stretched)
-            if (emptyMode === "smiley_name") {
-              ctx.strokeStyle = "#e2e8f0";
-              ctx.setLineDash([4, 4]);
-              ctx.strokeRect(x, y, w, h);
-              ctx.setLineDash([]);
-              ctx.fillStyle = "#94a3b8";
-              ctx.font = `${Math.max(13, Math.round(w * 0.18))}px Arial, sans-serif`;
-              ctx.textAlign = "center";
-              ctx.textBaseline = "middle";
-              ctx.fillText("☺", x + w / 2, y + h / 2);
             }
-            drawSlot(idx + 1);
+            if (emptyMode !== "clean" && nameMode !== "none") {
+              const barH = Math.max(16, Math.round(h * 0.12));
+              ctx.fillStyle = "rgba(255, 255, 255, 0.88)";
+              ctx.fillRect(x, y + h - barH, w, barH);
+              drawAutoScaledName(ctx, item.name, nameMode, x + w / 2, y + h - barH / 2, w - 8, Math.max(10, Math.round(barH * 0.55)));
+            }
+          } else if (emptyMode === "smiley_name") {
+            ctx.strokeStyle = "#e2e8f0";
+            ctx.setLineDash([4, 4]);
+            ctx.strokeRect(x, y, w, h);
+            ctx.setLineDash([]);
+            ctx.fillStyle = "#94a3b8";
+            ctx.font = `${Math.max(13, Math.round(w * 0.18))}px Arial, sans-serif`;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText("☺", x + w / 2, y + h / 2);
           }
-        };
+        }
 
-        drawSlot(0);
+        return canvas.toDataURL("image/jpeg", 0.82);
       }
 
-      
+      function buildSheetChunks(draftItems, slotsCount) {
+        if (!draftItems.length) return [];
+        const chunks = [];
+        for (let i = 0; i < draftItems.length; i += slotsCount) {
+          chunks.push(draftItems.slice(i, i + slotsCount));
+        }
+        return chunks;
+      }
+
+      async function renderSheetCanvas() {
+        const draftItems = getDraftItems();
+        const formatKey = formatSelect.value;
+        const { wMm, hMm } = getMmSize();
+        const emptyMode = emptyModeSelect.value;
+        const nameMode = nameModeSelect ? nameModeSelect.value : "full_auto";
+        const layout = computeMmSlotLayout(formatKey, wMm, hMm);
+        const slotsCount = layout.slots.length;
+
+        const chunks = buildSheetChunks(draftItems, slotsCount);
+        const totalSheets = Math.max(1, chunks.length);
+        if (activeSheetIndex >= totalSheets) activeSheetIndex = 0;
+
+        sheetIndicator.textContent = `Bogen ${activeSheetIndex + 1} / ${totalSheets}`;
+        document.getElementById("pa-prev-sheet-btn").disabled = activeSheetIndex <= 0;
+        document.getElementById("pa-next-sheet-btn").disabled = activeSheetIndex >= chunks.length - 1;
+
+        if (!draftItems.length) {
+          wasteSummary.textContent = "Keine sichtbaren Fotos für die nächste Postkarte markiert.";
+          filenamePreview.textContent = "";
+          previewImg.removeAttribute("src");
+          previewCaption.textContent = "";
+          sheetDataUrls = [];
+          lastJpegDataUrl = "";
+          return;
+        }
+
+        const currentChunk = chunks[activeSheetIndex] || chunks[0];
+        const suggestedName = buildSmartFilename(currentChunk, formatKey, wMm, hMm, slotsCount, activeSheetIndex + 1, chunks.length);
+        lastSuggestedFilename = suggestedName;
+        filenamePreview.innerHTML = `<strong>Dateiname (aktueller Bogen):</strong> <code>${suggestedName}</code> · <strong>Geplante Bögen:</strong> ${chunks.length}`;
+
+        sheetDataUrls = [];
+        for (let i = 0; i < chunks.length; i++) {
+          const url = await renderSingleSheetDataUrl(chunks[i], layout, wMm, hMm, emptyMode, nameMode);
+          sheetDataUrls.push({ chunk: chunks[i], dataUrl: url, index: i });
+        }
+
+        lastJpegDataUrl = sheetDataUrls[activeSheetIndex].dataUrl;
+        previewImg.src = lastJpegDataUrl;
+
+        const freeSlots = Math.max(0, slotsCount - currentChunk.length);
+        wasteSummary.innerHTML =
+          `<strong>Bildgröße: ${wMm} × ${hMm} mm</strong> · ` +
+          `<strong>${slotsCount} Plätze/Bogen</strong> (${layout.cols}×${layout.rows}) auf ${formatKey.replace("x", " × ")} cm · ` +
+          `<strong>Abstand: ca. ${layout.gapX} / ${layout.gapY} mm</strong> · ` +
+          `<strong>${draftItems.length}</strong> Bilder auf <strong>${chunks.length}</strong> Bogen/Bögen (aktuell ${currentChunk.length} belegt, ${freeSlots} frei)`;
+        previewCaption.textContent =
+          `Bogen ${activeSheetIndex + 1} von ${chunks.length} · Maß: ${wMm} × ${hMm} mm · Datei: ${suggestedName}`;
+      }
+
       async function deletePassbildItem(itemId) {
         const idStr = String(itemId || "").trim();
         if (!idStr) return;
-        const target = (Array.isArray(allItems) ? allItems : []).find(x => String(x.id) === idStr);
+        if (!window.confirm("Foto und Eintrag wirklich dauerhaft löschen?")) return;
+        const target = allItems.find(x => String(x.id) === idStr);
         const bildFileId = target ? (target.bildFileId || "") : "";
 
-        // 1) Sofort im UI entfernen, damit das Foto unmittelbar verschwindet
-        allItems = (Array.isArray(allItems) ? allItems : []).filter(x => String(x.id) !== idStr);
-        if (selectedIds && typeof selectedIds.delete === "function") {
-          selectedIds.delete(idStr);
-        }
+        allItems = allItems.filter(x => String(x.id) !== idStr);
+        selectedIds.delete(idStr);
         if (String(activeEditId) === idStr) {
           activeEditId = allItems.length ? allItems[0].id : null;
           activeEditImg = null;
         }
-        if (typeof renderItemsList === "function") {
-          renderItemsList();
-        } else if (typeof renderSheetCanvas === "function") {
-          renderSheetCanvas();
-        }
-        if (typeof renderSavedPostcards === "function") {
-          try { renderSavedPostcards(); } catch (e) {}
-        }
+        renderItemsList();
 
-        // 2) Dauerhaft im Backend löschen
         try {
-          await fetch(WEB_APP_URL, {
+          const resp = await fetch(WEB_APP_URL, {
             method: "POST",
-            mode: "no-cors",
+            redirect: "follow",
             headers: { "Content-Type": "text/plain;charset=utf-8" },
             body: JSON.stringify({
               action: "deletePassbild",
@@ -706,29 +775,53 @@
               bildFileId: bildFileId
             })
           });
-        } catch (err) {}
+          const res = await resp.json();
+          if (!res || !res.ok) {
+            window.alert((res && res.error) ? res.error : "Löschen im Backend fehlgeschlagen.");
+          }
+        } catch (err) {
+          window.alert("Verbindungsfehler beim Löschen.");
+        }
       }
 
-
       function renderItemsList() {
-        if (!allItems.length) {
-          itemsContainer.innerHTML = '<p style="color:#475569;">Noch keine Fotos hochgeladen.</p>';
+        const visibleItems = getVisibleItems();
+        const unsavedCount = allItems.filter(it => !isPhotoSaved(it)).length;
+        const draftCount = getDraftItems().length;
+
+        document.getElementById("pa-count-vis").textContent = visibleItems.length;
+        document.getElementById("pa-count-unsaved").textContent = unsavedCount;
+        document.getElementById("pa-count-sel").textContent = draftCount;
+
+        document.getElementById("pa-filter-unsaved-btn").className =
+          "pa-btn " + (photoFilterMode === "unsaved" ? "pa-btn-green" : "pa-btn-grey");
+        document.getElementById("pa-filter-all-btn").className =
+          "pa-btn " + (photoFilterMode === "all" ? "pa-btn-green" : "pa-btn-grey");
+
+        if (!visibleItems.length) {
+          itemsContainer.innerHTML = photoFilterMode === "unsaved"
+            ? '<p style="color:#475569;">Alle Fotos sind bereits abgespeichert. Klicke auf „Alle anzeigen“, um sie trotzdem zu sehen.</p>'
+            : '<p style="color:#475569;">Noch keine Fotos hochgeladen.</p>';
           renderSheetCanvas();
           return;
         }
 
-        itemsContainer.innerHTML = allItems.map(it => {
+        itemsContainer.innerHTML = visibleItems.map(it => {
           const checked = selectedIds.has(it.id);
           const src = it.photoDataUrl || it.bildUrl || "";
           const adj = getAdj(it.id);
           const hasAdj = adj.zoom !== 100 || adj.rot !== 0 || adj.dx !== 0 || adj.dy !== 0;
+          const saved = isPhotoSaved(it);
           return `
             <div class="pa-item-card ${checked ? "is-selected" : ""}">
               <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
                 <input type="checkbox" class="pa-chk" data-id="${it.id}" ${checked ? "checked" : ""}>
                 <strong style="font-size:0.88rem; color:#0f172a; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${it.name || "Ohne Name"}</strong>
               </label>
-              ${src ? `<img src="${src}" alt="${it.name || ""}" class="pa-item-thumb">` : `<div class="pa-item-thumb"></div>`}
+              <div>
+                <span class="pa-badge ${saved ? "" : "pa-badge-open"}">${saved ? "abgespeichert" : "noch nicht abgespeichert"}</span>
+              </div>
+              ${src ? `<img src="${src}" alt="${it.name || ""}" class="pa-item-thumb" loading="lazy">` : `<div class="pa-item-thumb"></div>`}
               <div style="font-size:0.76rem; color:#475569;">
                 Kurz: <strong>${abbreviatePersonName(it.name)}</strong> · Tel: ${it.whatsapp || "–"}
               </div>
@@ -736,7 +829,7 @@
                 <button type="button" class="pa-btn pa-btn-grey pa-edit-crop-btn" data-id="${it.id}" style="padding:5px 8px; font-size:0.78rem; justify-content:center; flex:1;">
                   Ausschnitt ${hasAdj ? "(korrigiert)" : "korrigieren"}
                 </button>
-                <button type="button" class="pa-btn pa-btn-red pa-delete-item-btn" data-id="${it.id}" title="Foto &amp; Eintrag dauerhaft löschen" style="padding:5px 8px; font-size:0.78rem; justify-content:center;">
+                <button type="button" class="pa-btn pa-btn-red pa-delete-item-btn" data-id="${it.id}" style="padding:5px 8px; font-size:0.78rem; justify-content:center;">
                   Löschen
                 </button>
               </div>
@@ -749,8 +842,8 @@
             const id = chk.dataset.id;
             if (chk.checked) selectedIds.add(id);
             else selectedIds.delete(id);
-            loadSavedPostcards();
-          renderItemsList();
+            activeSheetIndex = 0;
+            renderItemsList();
           });
         });
 
@@ -763,13 +856,91 @@
         });
 
         itemsContainer.querySelectorAll(".pa-delete-item-btn").forEach(btn => {
-          btn.addEventListener("click", () => {
-            deletePassbildItem(btn.dataset.id);
-          });
+          btn.addEventListener("click", () => deletePassbildItem(btn.dataset.id));
         });
 
         renderCropEditor();
         renderSheetCanvas();
+      }
+
+      function renderSavedPostcards() {
+        if (!postcardsListEl) return;
+        const list = savedPostcards;
+        if (!list.length) {
+          postcardsListEl.innerHTML = '<p style="color:#64748b; margin:4px 0;">Noch keine Postkarten / Druckbögen abgespeichert.</p>';
+          return;
+        }
+        postcardsListEl.innerHTML = list.map(pk => {
+          const personsLabel = Array.isArray(pk.persons) && pk.persons.length ? pk.persons.join(", ") : "–";
+          return `
+            <div class="pa-item-card is-selected">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                <strong style="font-size:0.84rem; color:#003366;">${(pk.formatKey || "10x15").replace("x", " × ")} cm · ${pk.wMm || 35}×${pk.hMm || 45} mm</strong>
+                <span class="pa-badge">abgespeichert</span>
+              </div>
+              ${pk.imageDataUrl ? `<img src="${pk.imageDataUrl}" alt="${pk.filename || "Postkarte"}" class="pa-item-thumb" style="aspect-ratio:auto; max-height:140px; object-fit:contain;" loading="lazy">` : ""}
+              <div style="font-size:0.76rem; color:#334155;">
+                <div><strong>Personen:</strong> ${personsLabel}</div>
+                <div><strong>Datei:</strong> ${pk.filename || pk.id}</div>
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="pa-btn pa-load-postcard-btn" data-id="${pk.id}" style="padding:5px 8px; font-size:0.78rem; justify-content:center; flex:1;">Aufrufen</button>
+                <button type="button" class="pa-btn pa-btn-red pa-delete-postcard-btn" data-id="${pk.id}" style="padding:5px 8px; font-size:0.78rem; justify-content:center;">Löschen</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        postcardsListEl.querySelectorAll(".pa-load-postcard-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const pk = savedPostcards.find(x => x.id === btn.dataset.id);
+            if (!pk || !pk.imageDataUrl) return;
+            lastJpegDataUrl = pk.imageDataUrl;
+            lastSuggestedFilename = pk.filename || (pk.id + ".jpg");
+            previewImg.src = lastJpegDataUrl;
+            previewCaption.textContent = `Abgespeicherte Postkarte: ${pk.formatKey || "10x15"} cm (${pk.wMm || 35}×${pk.hMm || 45} mm) · ${lastSuggestedFilename}`;
+            previewImg.scrollIntoView({ behavior: "smooth", block: "center" });
+          });
+        });
+
+        postcardsListEl.querySelectorAll(".pa-delete-postcard-btn").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            const pkId = btn.dataset.id;
+            if (!window.confirm("Abgespeicherte Postkarte wirklich löschen? (Der „abgespeichert“-Status der Fotos bleibt erhalten.)")) return;
+            try {
+              const resp = await fetch(WEB_APP_URL, {
+                method: "POST",
+                redirect: "follow",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify({ action: "deletePostkarte", masterCode: activeCode, id: pkId })
+              });
+              const res = await resp.json();
+              if (res && res.ok) {
+                savedPostcards = savedPostcards.filter(x => x.id !== pkId);
+                renderSavedPostcards();
+              } else {
+                window.alert((res && res.error) ? res.error : "Löschen fehlgeschlagen.");
+              }
+            } catch (err) {
+              window.alert("Verbindungsfehler beim Löschen.");
+            }
+          });
+        });
+      }
+
+      async function loadSavedPostcards() {
+        if (!activeCode) return;
+        try {
+          const resp = await fetch(`${WEB_APP_URL}?action=getPostkarten&code=${encodeURIComponent(activeCode)}&t=${Date.now()}`, {
+            method: "GET",
+            redirect: "follow"
+          });
+          const data = await resp.json();
+          if (data && data.ok && Array.isArray(data.items)) {
+            savedPostcards = data.items;
+            renderSavedPostcards();
+          }
+        } catch (err) {}
       }
 
       function onCropPointerDown(clientX, clientY) {
@@ -800,28 +971,21 @@
         try { cropCanvas.setPointerCapture(e.pointerId); } catch (err) {}
         onCropPointerDown(e.clientX, e.clientY);
       });
-      cropCanvas.addEventListener("pointermove", e => {
-        if (isDraggingCrop) onCropPointerMove(e.clientX, e.clientY);
-      });
+      cropCanvas.addEventListener("pointermove", e => { if (isDraggingCrop) onCropPointerMove(e.clientX, e.clientY); });
       cropCanvas.addEventListener("pointerup", e => {
         try { cropCanvas.releasePointerCapture(e.pointerId); } catch (err) {}
         onCropPointerUp();
       });
       cropCanvas.addEventListener("pointercancel", onCropPointerUp);
 
-      let cropPinchDist = 0;
-      let cropPinchZoom = 100;
-      let cropTwistAngle = 0;
-      let cropTwistDeg = 0;
-      let isCropPinching = false;
-
+      let cropPinchDist = 0, cropPinchZoom = 100, cropTwistAngle = 0, cropTwistDeg = 0, isCropPinching = false;
       cropCanvas.addEventListener("touchstart", e => {
-        if (!activeEditId || !e.touches || e.touches.length === 0) return;
+        if (!activeEditId || !e.touches || !e.touches.length) return;
         const adj = getAdj(activeEditId);
         if (e.touches.length === 1) {
           isCropPinching = false;
           onCropPointerDown(e.touches[0].clientX, e.touches[0].clientY);
-        } else if (e.touches.length >= 2) {
+        } else {
           isDraggingCrop = false;
           isCropPinching = true;
           cropPinchDist = Math.max(10, Math.hypot(e.touches[1].clientX - e.touches[0].clientX, e.touches[1].clientY - e.touches[0].clientY));
@@ -832,7 +996,7 @@
       }, { passive: true });
 
       cropCanvas.addEventListener("touchmove", e => {
-        if (!activeEditId || !e.touches || e.touches.length === 0) return;
+        if (!activeEditId || !e.touches || !e.touches.length) return;
         e.preventDefault();
         const adj = getAdj(activeEditId);
         if (isCropPinching && e.touches.length >= 2) {
@@ -850,26 +1014,17 @@
       }, { passive: false });
 
       cropCanvas.addEventListener("touchend", e => {
-        if (!e.touches || e.touches.length === 0) {
-          if (isCropPinching) {
-            isCropPinching = false;
-            renderSheetCanvas();
-          } else {
-            onCropPointerUp();
-          }
+        if (!e.touches || !e.touches.length) {
+          if (isCropPinching) { isCropPinching = false; renderSheetCanvas(); }
+          else onCropPointerUp();
         }
       }, { passive: true });
-      cropCanvas.addEventListener("mousedown", e => onCropPointerDown(e.clientX, e.clientY));
-      window.addEventListener("mousemove", e => onCropPointerMove(e.clientX, e.clientY));
-      window.addEventListener("mouseup", onCropPointerUp);
 
-      // Mouse wheel zoom directly over the crop canvas without scrolling the page
       cropCanvas.addEventListener("wheel", e => {
         if (!activeEditId) return;
         e.preventDefault();
         const adj = getAdj(activeEditId);
-        const step = e.deltaY < 0 ? 12 : -12;
-        adj.zoom = Math.max(50, Math.min(600, (adj.zoom || 100) + step));
+        adj.zoom = Math.max(50, Math.min(600, (adj.zoom || 100) + (e.deltaY < 0 ? 12 : -12)));
         adjZoom.value = String(adj.zoom);
         adjZoomVal.textContent = adj.zoom + "%";
         renderCropEditor();
@@ -878,18 +1033,16 @@
 
       adjZoom.addEventListener("input", () => {
         if (!activeEditId) return;
-        const adj = getAdj(activeEditId);
-        adj.zoom = Number(adjZoom.value) || 100;
-        adjZoomVal.textContent = adj.zoom + "%";
+        getAdj(activeEditId).zoom = Number(adjZoom.value) || 100;
+        adjZoomVal.textContent = getAdj(activeEditId).zoom + "%";
         renderCropEditor();
         renderSheetCanvas();
       });
 
       adjRot.addEventListener("input", () => {
         if (!activeEditId) return;
-        const adj = getAdj(activeEditId);
-        adj.rot = Number(adjRot.value) || 0;
-        adjRotVal.textContent = adj.rot + "°";
+        getAdj(activeEditId).rot = Number(adjRot.value) || 0;
+        adjRotVal.textContent = getAdj(activeEditId).rot + "°";
         renderCropEditor();
         renderSheetCanvas();
       });
@@ -901,126 +1054,76 @@
         renderItemsList();
       });
 
-            const postcardsListEl = document.getElementById("pa-postcards-list");
-      let savedPostcards = [];
+      document.getElementById("pa-save-chosen-crop-btn").addEventListener("click", async () => {
+        const item = allItems.find(x => x.id === activeEditId);
+        if (!item) return;
+        const c = document.createElement("canvas");
+        c.width = 600;
+        c.height = 800;
+        const cctx = c.getContext("2d");
+        cctx.fillStyle = "#ffffff";
+        cctx.fillRect(0, 0, c.width, c.height);
+        const img = await loadCachedImage(item.photoDataUrl || item.bildUrl || "");
+        if (img) drawAdjustedImageOnContext(cctx, img, 0, 0, c.width, c.height, getAdj(item.id), cropCanvas.width);
+        const base = String(item.name || "foto").trim().replace(/[^a-zA-Z0-9äöüßÄÖÜ_-]+/g, "_");
+        triggerDataUrlDownload(c.toDataURL("image/jpeg", 0.9), `Gewaehlter_Ausschnitt_${base}.jpg`);
+      });
 
-      function renderSavedPostcards() {
-        if (!postcardsListEl) return;
-        if (!savedPostcards.length) {
-          postcardsListEl.innerHTML = '<p style="color:#64748b; margin:4px 0;">Noch keine Postkarten / Druckbögen digital gespeichert.</p>';
-          return;
-        }
-        postcardsListEl.innerHTML = savedPostcards.map(pk => {
-          const personsLabel = Array.isArray(pk.persons) && pk.persons.length ? pk.persons.join(", ") : "–";
-          return `
-            <div class="pa-item-card">
-              <strong style="font-size:0.86rem; color:#003366;">${(pk.formatKey || "10x15").replace("x", " × ")} cm · ${pk.wMm || 35}×${pk.hMm || 45} mm</strong>
-              ${pk.imageDataUrl ? `<img src="${pk.imageDataUrl}" alt="${pk.filename || "Postkarte"}" class="pa-item-thumb" style="aspect-ratio:auto; max-height:140px; object-fit:contain;">` : ""}
-              <div style="font-size:0.76rem; color:#334155;">
-                <div><strong>Personen:</strong> ${personsLabel}</div>
-                <div><strong>Datei:</strong> ${pk.filename || pk.id}</div>
-              </div>
-              <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                <button type="button" class="pa-btn pa-load-postcard-btn" data-id="${pk.id}" style="padding:5px 8px; font-size:0.78rem; justify-content:center; flex:1;">Aufrufen</button>
-                <button type="button" class="pa-btn pa-btn-red pa-delete-postcard-btn" data-id="${pk.id}" style="padding:5px 8px; font-size:0.78rem; justify-content:center;">Löschen</button>
-              </div>
-            </div>
-          `;
-        }).join("");
+      document.getElementById("pa-new-draft-btn").addEventListener("click", () => {
+        selectedIds = new Set(getVisibleItems().map(it => it.id));
+        activeSheetIndex = 0;
+        renderItemsList();
+      });
 
-        postcardsListEl.querySelectorAll(".pa-load-postcard-btn").forEach(btn => {
-          btn.addEventListener("click", () => {
-            const pk = savedPostcards.find(x => x.id === btn.dataset.id);
-            if (!pk || !pk.imageDataUrl) return;
-            lastJpegDataUrl = pk.imageDataUrl;
-            lastSuggestedFilename = pk.filename || (pk.id + ".jpg");
-            previewImg.src = lastJpegDataUrl;
-            previewCaption.textContent = `Aufgerufene Postkarte: ${pk.formatKey || "10x15"} cm (${pk.wMm || 35}×${pk.hMm || 45} mm) · ${lastSuggestedFilename}`;
-            previewImg.scrollIntoView({ behavior: "smooth", block: "center" });
-          });
-        });
+      document.getElementById("pa-filter-unsaved-btn").addEventListener("click", () => {
+        photoFilterMode = "unsaved";
+        activeSheetIndex = 0;
+        renderItemsList();
+      });
 
-        postcardsListEl.querySelectorAll(".pa-delete-postcard-btn").forEach(btn => {
-          btn.addEventListener("click", async () => {
-            const pkId = btn.dataset.id;
-            if (!window.confirm("Gespeicherte Postkarte / Druckbogen wirklich dauerhaft löschen?")) return;
-            try {
-              const resp = await fetch(WEB_APP_URL, {
-                method: "POST",
-                redirect: "follow",
-                headers: { "Content-Type": "text/plain;charset=utf-8" },
-                body: JSON.stringify({ action: "deletePostkarte", masterCode: activeCode, id: pkId })
-              });
-              const res = await resp.json();
-              if (res && res.ok) {
-                savedPostcards = savedPostcards.filter(x => x.id !== pkId);
-                renderSavedPostcards();
-              } else {
-                window.alert((res && res.error) ? res.error : "Löschen der Postkarte fehlgeschlagen.");
-              }
-            } catch (err) {
-              window.alert("Verbindungsfehler beim Löschen der Postkarte.");
-            }
-          });
-        });
-      }
+      document.getElementById("pa-filter-all-btn").addEventListener("click", () => {
+        photoFilterMode = "all";
+        activeSheetIndex = 0;
+        renderItemsList();
+      });
 
-      async function loadSavedPostcards() {
-        if (!activeCode) return;
+      document.getElementById("pa-select-visible-btn").addEventListener("click", () => {
+        getVisibleItems().forEach(it => selectedIds.add(it.id));
+        activeSheetIndex = 0;
+        renderItemsList();
+      });
+
+      document.getElementById("pa-deselect-visible-btn").addEventListener("click", () => {
+        getVisibleItems().forEach(it => selectedIds.delete(it.id));
+        activeSheetIndex = 0;
+        renderItemsList();
+      });
+
+      document.getElementById("pa-prev-sheet-btn").addEventListener("click", () => {
+        if (activeSheetIndex > 0) { activeSheetIndex--; renderSheetCanvas(); }
+      });
+
+      document.getElementById("pa-next-sheet-btn").addEventListener("click", () => {
+        if (activeSheetIndex < sheetDataUrls.length - 1) { activeSheetIndex++; renderSheetCanvas(); }
+      });
+
+      document.getElementById("pa-save-postcard-btn").addEventListener("click", async () => {
+        if (!sheetDataUrls.length) return;
+        const btn = document.getElementById("pa-save-postcard-btn");
+        const { wMm, hMm } = getMmSize();
+        const layout = computeMmSlotLayout(formatSelect.value, wMm, hMm);
+        const nowIso = new Date().toISOString();
+        const savedPhotoIds = new Set();
+
         try {
-          const resp = await fetch(`${WEB_APP_URL}?action=getPostkarten&code=${encodeURIComponent(activeCode)}&t=${Date.now()}`, {
-            method: "GET",
-            redirect: "follow"
-          });
-          const data = await resp.json();
-          if (data && data.ok && Array.isArray(data.items)) {
-            savedPostcards = data.items;
-            renderSavedPostcards();
-          }
-        } catch (err) {}
-      }
+          btn.disabled = true;
+          for (let i = 0; i < sheetDataUrls.length; i++) {
+            const entry = sheetDataUrls[i];
+            const chunk = entry.chunk || [];
+            const photoIds = chunk.map(x => x.id);
+            const filename = buildSmartFilename(chunk, formatSelect.value, wMm, hMm, layout.slots.length, i + 1, sheetDataUrls.length);
+            const base64 = (entry.dataUrl.split(",")[1] || "");
 
-      const saveChosenCropBtn = document.getElementById("pa-save-chosen-crop-btn");
-      if (saveChosenCropBtn) {
-        saveChosenCropBtn.addEventListener("click", () => {
-          const item = allItems.find(x => x.id === activeEditId);
-          if (!item) return;
-          const c = document.createElement("canvas");
-          c.width = 600;
-          c.height = 800;
-          const cctx = c.getContext("2d");
-          cctx.fillStyle = "#ffffff";
-          cctx.fillRect(0, 0, c.width, c.height);
-          const finishSave = (imgObj) => {
-            if (imgObj) {
-              drawAdjustedImageOnContext(cctx, imgObj, 0, 0, c.width, c.height, getAdj(item.id), cropCanvas.width);
-            }
-            const url = c.toDataURL("image/jpeg", 0.9);
-            const base = String(item.name || "foto").trim().replace(/[^a-zA-Z0-9äöüßÄÖÜ_-]+/g, "_");
-            triggerDataUrlDownload(url, `Gewaehlter_Ausschnitt_${base}.jpg`);
-          };
-          const src = item.photoDataUrl || item.bildUrl || "";
-          if (!src) return;
-          if (activeEditImg && activeEditImg.datasetSrc === src) {
-            finishSave(activeEditImg);
-          } else {
-            const im = new Image();
-            im.onload = () => { im.datasetSrc = src; activeEditImg = im; finishSave(im); };
-            im.src = src;
-          }
-        });
-      }
-
-      const savePostcardBtn = document.getElementById("pa-save-postcard-btn");
-      if (savePostcardBtn) {
-        savePostcardBtn.addEventListener("click", async () => {
-          if (!lastJpegDataUrl) return;
-          const chosen = allItems.filter(it => selectedIds.has(it.id));
-          const { wMm, hMm } = getMmSize();
-          const layout = computeMmSlotLayout(formatSelect.value, wMm, hMm);
-          const base64 = (lastJpegDataUrl.split(",")[1] || "");
-          try {
-            savePostcardBtn.disabled = true;
             const resp = await fetch(WEB_APP_URL, {
               method: "POST",
               redirect: "follow",
@@ -1029,36 +1132,59 @@
                 action: "savePostkarte",
                 masterCode: activeCode,
                 formatKey: formatSelect.value,
-                wMm: wMm,
-                hMm: hMm,
+                wMm,
+                hMm,
                 slotsCount: layout.slots.length,
-                persons: chosen.map(x => x.name || "Unbekannt"),
-                filename: lastSuggestedFilename,
+                persons: chunk.map(x => x.name || "Unbekannt"),
+                photoIds,
+                filename,
                 jpegBase64: base64
               })
             });
             const res = await resp.json();
-            if (res && res.ok && res.item) {
-              savedPostcards.unshift(res.item);
-              renderSavedPostcards();
-              window.alert("Postkarte / Druckbogen wurde digital gespeichert und ist unten wieder aufrufbar.");
-            } else {
-              window.alert((res && res.error) ? res.error : "Speichern der Postkarte fehlgeschlagen.");
+            if (!res || !res.ok) {
+              throw new Error((res && res.error) || "Speichern fehlgeschlagen.");
             }
-          } catch (err) {
-            window.alert("Verbindungsfehler beim Speichern der Postkarte.");
-          } finally {
-            savePostcardBtn.disabled = false;
+            if (res.item) savedPostcards.unshift(res.item);
+            photoIds.forEach(pid => savedPhotoIds.add(pid));
+
+            saveDownloadLog({
+              timeStr: new Date().toLocaleString("de-DE"),
+              formatLabel: formatSelect.value.replace("x", " × ") + " cm (abgespeichert)",
+              mmLabel: `${wMm}×${hMm} mm`,
+              slotsCount: layout.slots.length,
+              photoCount: chunk.length,
+              personsText: chunk.map(x => `${abbreviatePersonName(x.name)} (${x.name || ""})`).join(", "),
+              filename
+            });
           }
-        });
-      }
 
-      const reloadPostcardsBtn = document.getElementById("pa-reload-postcards-btn");
-      if (reloadPostcardsBtn) {
-        reloadPostcardsBtn.addEventListener("click", () => loadSavedPostcards());
-      }
+          allItems = allItems.map(it => {
+            if (!savedPhotoIds.has(it.id)) return it;
+            const list = Array.isArray(it.savedInPostcards) ? it.savedInPostcards.slice() : [];
+            list.push(nowIso);
+            return Object.assign({}, it, { savedInPostcards: list, savedAt: nowIso });
+          });
+          savedPhotoIds.forEach(pid => selectedIds.delete(pid));
+          activeSheetIndex = 0;
 
-async function loadFotos(codeRaw, forceRefresh = false) {
+          renderSavedPostcards();
+          renderItemsList();
+          window.alert(`${sheetDataUrls.length} Postkarte(n) wurden als abgespeichert gespeichert.`);
+        } catch (err) {
+          window.alert("Fehler beim Speichern: " + (err && err.message ? err.message : err));
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      document.getElementById("pa-reload-postcards-btn").addEventListener("click", () => loadSavedPostcards());
+      document.getElementById("pa-postcard-filter").addEventListener("change", e => {
+        postcardFilterMode = e.target.value;
+        renderSavedPostcards();
+      });
+
+      async function loadFotos(codeRaw, forceRefresh = false) {
         const code = String(codeRaw || "").trim();
         if (!code) {
           loginMsg.textContent = "Bitte Team- oder Supermaster-Code eingeben.";
@@ -1080,80 +1206,58 @@ async function loadFotos(codeRaw, forceRefresh = false) {
           activeCode = code;
           try { sessionStorage.setItem("fflw_master_session_code", code); } catch (e) {}
           allItems = Array.isArray(data.items) ? data.items : [];
-          selectedIds = new Set(allItems.map(x => x.id));
+          selectedIds = new Set(allItems.filter(it => !isPhotoSaved(it)).map(it => it.id));
           if (allItems.length && !activeEditId) activeEditId = allItems[0].id;
+          activeSheetIndex = 0;
+
           loginMsg.textContent = "";
           loginBox.style.display = "none";
           workspace.style.display = "block";
           renderDownloadLog();
           renderItemsList();
+          loadSavedPostcards();
         } catch (err) {
           loginMsg.style.color = "#b91c1c";
           loginMsg.textContent = "Fehler beim Laden der Fotos.";
         }
       }
 
-      document.getElementById("pa-login-form").addEventListener("submit", e => {
-        e.preventDefault();
-        loadFotos(codeInput.value, false);
-      });
+      document.getElementById("pa-login-form").addEventListener("submit", e => { e.preventDefault(); loadFotos(codeInput.value, false); });
+      document.getElementById("pa-refresh-btn").addEventListener("click", () => loadFotos(activeCode, true));
 
-      document.getElementById("pa-refresh-btn").addEventListener("click", () => {
-        loadFotos(activeCode, true);
-      });
-
-      formatSelect.addEventListener("change", renderSheetCanvas);
-      photoWInput.addEventListener("input", renderSheetCanvas);
-      photoHInput.addEventListener("input", renderSheetCanvas);
+      formatSelect.addEventListener("change", () => { activeSheetIndex = 0; renderSheetCanvas(); });
+      photoWInput.addEventListener("input", () => { activeSheetIndex = 0; renderSheetCanvas(); });
+      photoHInput.addEventListener("input", () => { activeSheetIndex = 0; renderSheetCanvas(); });
       emptyModeSelect.addEventListener("change", renderSheetCanvas);
-      if (nameModeSelect) nameModeSelect.addEventListener("change", renderSheetCanvas);
+      nameModeSelect.addEventListener("change", renderSheetCanvas);
 
       document.getElementById("pa-reset-mm-btn").addEventListener("click", () => {
         photoWInput.value = "35";
         photoHInput.value = "45";
+        activeSheetIndex = 0;
         renderSheetCanvas();
-      });
-
-      document.getElementById("pa-select-all-btn").addEventListener("click", () => {
-        selectedIds = new Set(allItems.map(x => x.id));
-        renderItemsList();
-      });
-
-      document.getElementById("pa-select-two-btn").addEventListener("click", () => {
-        selectedIds = new Set(allItems.slice(0, 2).map(x => x.id));
-        formatSelect.value = "10x15";
-        photoWInput.value = "35";
-        photoHInput.value = "45";
-        renderItemsList();
       });
 
       document.getElementById("pa-download-jpeg-btn").addEventListener("click", () => {
         if (!lastJpegDataUrl) return;
-        const chosen = allItems.filter(it => selectedIds.has(it.id));
+        const current = sheetDataUrls[activeSheetIndex] || sheetDataUrls[0];
+        const chunk = current ? current.chunk : [];
         const { wMm, hMm } = getMmSize();
         const layout = computeMmSlotLayout(formatSelect.value, wMm, hMm);
-        const a = document.createElement("a");
-        a.href = lastJpegDataUrl;
-        a.download = lastSuggestedFilename;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
+        triggerDataUrlDownload(lastJpegDataUrl, lastSuggestedFilename);
 
         saveDownloadLog({
           timeStr: new Date().toLocaleString("de-DE"),
           formatLabel: formatSelect.value.replace("x", " × ") + " cm",
           mmLabel: `${wMm}×${hMm} mm`,
           slotsCount: layout.slots.length,
-          photoCount: chosen.length,
-          personsText: chosen.map(x => `${abbreviatePersonName(x.name)} (${x.name || ""})`).join(", "),
+          photoCount: chunk.length,
+          personsText: chunk.map(x => `${abbreviatePersonName(x.name)} (${x.name || ""})`).join(", "),
           filename: lastSuggestedFilename
         });
       });
 
-      document.getElementById("pa-print-btn").addEventListener("click", () => {
-        window.print();
-      });
-
+      document.getElementById("pa-print-btn").addEventListener("click", () => window.print());
       document.getElementById("pa-clear-log-btn").addEventListener("click", () => {
         try { localStorage.removeItem(LOG_STORAGE_KEY); } catch (e) {}
         renderDownloadLog();
@@ -1162,9 +1266,7 @@ async function loadFotos(codeRaw, forceRefresh = false) {
       const autoCode = (window.FFLW_SupermasterDevice && window.FFLW_SupermasterDevice.getCode())
         || sessionStorage.getItem("fflw_master_session_code")
         || "";
-      if (autoCode) {
-        loadFotos(autoCode, false);
-      }
+      if (autoCode) loadFotos(autoCode, false);
     });
   </script>
 </body>
