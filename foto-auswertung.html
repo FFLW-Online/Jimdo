@@ -449,22 +449,77 @@
         a.remove();
       }
 
-      function loadCachedImage(src) {
-        if (!src) return Promise.resolve(null);
-        if (imageCache.has(src)) {
-          const cached = imageCache.get(src);
-          if (cached.complete && cached.naturalWidth > 0) return Promise.resolve(cached);
-        }
+      function extractDriveId(src, fileId) {
+        if (fileId) return String(fileId).trim();
+        if (!src) return "";
+        const m = String(src).match(/[?&]id=([^&]+)/) || String(src).match(/\/d\/([a-zA-Z0-9_-]+)/);
+        return m ? m[1] : "";
+      }
+
+      function loadImageFromUrl(url, useCors) {
         return new Promise(resolve => {
           const img = new Image();
-          img.crossOrigin = "anonymous";
-          img.onload = () => {
-            imageCache.set(src, img);
-            resolve(img);
-          };
+          if (useCors) img.crossOrigin = "anonymous";
+          img.onload = () => (img.naturalWidth > 0 ? resolve(img) : resolve(null));
           img.onerror = () => resolve(null);
-          img.src = src;
+          img.src = url;
         });
+      }
+
+      const proxyImgPromises = new Map();
+
+      async function fetchImageViaProxy(fileId) {
+        if (!fileId || !activeCode) return null;
+        if (proxyImgPromises.has(fileId)) return proxyImgPromises.get(fileId);
+        const p = (async () => {
+          try {
+            const url = `${WEB_APP_URL}?action=getPassbildImg&code=${encodeURIComponent(activeCode)}&id=${encodeURIComponent(fileId)}`;
+            const resp = await fetch(url, { method: "GET", redirect: "follow" });
+            const data = await resp.json();
+            if (!data || !data.ok || !data.dataUrl) return null;
+            const img = await loadImageFromUrl(data.dataUrl, false);
+            if (img) imageCache.set(fileId, img);
+            return img;
+          } catch (e) {
+            return null;
+          } finally {
+            proxyImgPromises.delete(fileId);
+          }
+        })();
+        proxyImgPromises.set(fileId, p);
+        return p;
+      }
+
+      async function loadCachedImage(src, fileId) {
+        const id = extractDriveId(src, fileId);
+        if (id && imageCache.has(id)) {
+          const cachedById = imageCache.get(id);
+          if (cachedById && cachedById.complete && cachedById.naturalWidth > 0) return cachedById;
+        }
+        if (src && imageCache.has(src)) {
+          const cachedBySrc = imageCache.get(src);
+          if (cachedBySrc && cachedBySrc.complete && cachedBySrc.naturalWidth > 0) return cachedBySrc;
+        }
+        if (src) {
+          const corsImg = await loadImageFromUrl(src, true);
+          if (corsImg) {
+            imageCache.set(src, corsImg);
+            if (id) imageCache.set(id, corsImg);
+            return corsImg;
+          }
+        }
+        if (id) {
+          const proxyImg = await fetchImageViaProxy(id);
+          if (proxyImg) return proxyImg;
+        }
+        if (src) {
+          const plainImg = await loadImageFromUrl(src, false);
+          if (plainImg) {
+            imageCache.set(src, plainImg);
+            return plainImg;
+          }
+        }
+        return null;
       }
 
       function abbreviatePersonName(fullName) {
@@ -645,7 +700,7 @@
         const src = item.photoDataUrl || item.bildUrl || "";
         if (!src) return;
 
-        loadCachedImage(src).then(img => {
+        loadCachedImage(src, item.bildFileId || "").then(img => {
           if (!img || activeEditId !== item.id) return;
           activeEditImg = img;
           cropCtx.clearRect(0, 0, cropCanvas.width, cropCanvas.height);
@@ -679,7 +734,7 @@
             ctx.strokeRect(x, y, w, h);
 
             const src = item.photoDataUrl || item.bildUrl || "";
-            const img = await loadCachedImage(src);
+            const img = await loadCachedImage(src, item.bildFileId || "");
             if (img) {
               drawAdjustedImageOnContext(ctx, img, x, y, w, h, adj, cropCanvas.width);
             } else {
@@ -846,7 +901,7 @@
                 </label>
                 <span class="pa-badge ${saved ? "" : "pa-badge-open"}">${saved ? "abgespeichert" : "offen"}</span>
               </div>
-              ${src ? `<canvas class="pa-item-canvas" data-id="${it.id}" data-src="${src}" width="180" height="240"></canvas>` : `<div class="pa-item-thumb"></div>`}
+              ${src ? `<div class="pa-item-media" data-id="${it.id}" data-src="${src}" data-file-id="${it.bildFileId || ""}"><canvas class="pa-item-canvas" width="180" height="240"></canvas></div>` : `<div class="pa-item-thumb"></div>`}
               <div style="font-size:0.76rem; color:#475569;">
                 Kurz: <strong>${abbreviatePersonName(it.name)}</strong> · Tel: ${it.whatsapp || "–"}
               </div>
@@ -922,16 +977,45 @@
           });
         });
 
-        itemsContainer.querySelectorAll(".pa-item-canvas").forEach(cvs => {
-          const id = cvs.dataset.id;
-          const src = cvs.dataset.src;
+        itemsContainer.querySelectorAll(".pa-item-media").forEach(box => {
+          const id = box.dataset.id;
+          const src = box.dataset.src;
+          const fileId = box.dataset.fileId || "";
+          const cvs = box.querySelector(".pa-item-canvas");
           const cctx = cvs.getContext("2d");
           cctx.fillStyle = "#e2e8f0";
           cctx.fillRect(0, 0, cvs.width, cvs.height);
-          loadCachedImage(src).then(img => {
-            if (!img) return;
-            cctx.clearRect(0, 0, cvs.width, cvs.height);
-            drawAdjustedImageOnContext(cctx, img, 0, 0, cvs.width, cvs.height, getAdj(id), cropCanvas.width);
+          loadCachedImage(src, fileId).then(img => {
+            const adj = getAdj(id);
+            if (!img) {
+              const fallbackUrls = buildDriveFallbackUrls(src, fileId);
+              cvs.style.display = "none";
+              const fallbackImg = document.createElement("img");
+              fallbackImg.className = "pa-item-thumb";
+              fallbackImg.alt = "Foto";
+              fallbackImg.style.transform = `translate(${adj.dx || 0}px, ${adj.dy || 0}px) rotate(${adj.rot || 0}deg) scale(${(adj.zoom || 100) / 100})`;
+              let idx = 0;
+              fallbackImg.onerror = () => {
+                idx++;
+                if (idx < fallbackUrls.length) fallbackImg.src = fallbackUrls[idx];
+              };
+              fallbackImg.src = fallbackUrls[0] || src;
+              box.appendChild(fallbackImg);
+              return;
+            }
+            try {
+              cctx.clearRect(0, 0, cvs.width, cvs.height);
+              drawAdjustedImageOnContext(cctx, img, 0, 0, cvs.width, cvs.height, adj, cropCanvas.width);
+              // Test if canvas is tainted
+              cvs.toDataURL("image/jpeg", 0.1);
+            } catch (e) {
+              cvs.style.display = "none";
+              const fallbackImg = document.createElement("img");
+              fallbackImg.className = "pa-item-thumb";
+              fallbackImg.src = img.currentSrc || img.src || src;
+              fallbackImg.style.transform = `translate(${adj.dx || 0}px, ${adj.dy || 0}px) rotate(${adj.rot || 0}deg) scale(${(adj.zoom || 100) / 100})`;
+              box.appendChild(fallbackImg);
+            }
           });
         });
 
@@ -954,7 +1038,7 @@
                 <strong style="font-size:0.84rem; color:#003366;">${(pk.formatKey || "10x15").replace("x", " × ")} cm · ${pk.wMm || 35}×${pk.hMm || 45} mm</strong>
                 <span class="pa-badge">abgespeichert</span>
               </div>
-              ${pk.imageDataUrl ? `<img src="${pk.imageDataUrl}" alt="${pk.filename || "Postkarte"}" class="pa-item-thumb" style="aspect-ratio:auto; max-height:140px; object-fit:contain;" loading="lazy">` : ""}
+              ${(pk.imageDataUrl || pk.bildUrl) ? `<img src="${pk.imageDataUrl || pk.bildUrl}" alt="${pk.filename || "Postkarte"}" class="pa-item-thumb" style="aspect-ratio:auto; max-height:140px; object-fit:contain;" loading="lazy">` : ""}
               <div style="font-size:0.76rem; color:#334155;">
                 <div><strong>Personen:</strong> ${personsLabel}</div>
                 <div><strong>Datei:</strong> ${pk.filename || pk.id}</div>
